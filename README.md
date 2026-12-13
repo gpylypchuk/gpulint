@@ -2,7 +2,17 @@
 
 ![Tejido cardíaco 3D simulado en GPU (Aliev–Panfilov, 192³): estado final del programa correcto, girando](figures/3d/bucle_corazon_3d.gif)
 
-**Control antidoping y optimizador de precisión mixta para kernels de GPU escritos por IA (SHIP BA, 2026).**
+**Verificación automática para el código de simulación que escriben agentes de IA.**
+
+Los agentes de IA ya escriben código que simula moléculas, corazones y precios. Un error mínimo cambia el resultado
+final, pero el test de hoy compara un solo paso y no lo ve. GPULint verifica la física: corre el código varias veces y
+revisa que el resultado caiga en el rango normal.
+
+- 4 de 4 errores detectados que el test de hoy aprobaba
+- 0 falsas alarmas, incluidos 10 kernels escritos por IA
+- −32 % de tiempo de cómputo, verificado sin cambiar la física
+
+Prueba rápida: `bash demo.sh --rapido`
 
 ## Resultado principal
 
