@@ -22,6 +22,13 @@ NAMES = {"u32-v32-c32-dt1": "fp32", "u16-v32-c32-dt1": "u fp16 + v fp32", "u32-v
 INV_NAMES = {"ps_mean": "singularidades (media)", "ps_max": "singularidades (máx.)",
              "f_dom": "frecuencia dominante", "w1": "W1 de u"}
 SEEDS = range(400, 405)
+NONNEG = ("ps_mean", "ps_max", "w1")   # no pueden ser negativos: la banda se muestra desde 0
+
+
+def band_text(bands, k):
+    """Banda para mostrar. Solo presentación: el veredicto usa bands.lo/hi sin recortar."""
+    lo = max(bands.lo[k], 0.0) if k in NONNEG else bands.lo[k]
+    return f"[{lo:.4g}, {bands.hi[k]:.4g}]"
 
 
 def parse(cand: str):
@@ -156,7 +163,7 @@ def check(cand: str, a: float, noise: float, m: int, with_speed: bool):
     for k in ect.INVARIANTS:
         vals = [r[k] for r in v["runs"]]
         inside = [bands.lo[k] <= x <= bands.hi[k] for x in vals]
-        rows.append([INV_NAMES[k], f"[{bands.lo[k]:.4g}, {bands.hi[k]:.4g}]",
+        rows.append([INV_NAMES[k], band_text(bands, k),
                      " ".join(f"{x:.4g}{ui.mark(b)}" for x, b in zip(vals, inside)),
                      f"{sum(not b for b in inside)}/{len(vals)} fuera"])
     ui.table(rows, ["invariante", "banda", "corridas", ""])
