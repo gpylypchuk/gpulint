@@ -7,7 +7,7 @@
 ## 2. Simulación
 
 - [x] 2.1 Copiar `sims/aliev_panfilov.py` cambiando solo los imports de Triton y las limpiezas de design.md; verificar con `diff` contra el original que no hay otros cambios y que el módulo se importa en la Mac
-- [ ] 2.2 Copiar `tests/test_aliev_panfilov.py` y verificar que en la Mac se recolecta y se saltea (sin errores de recolección)
+- [x] 2.2 Copiar `tests/test_aliev_panfilov.py` y verificar que en la Mac se recolecta y se saltea (sin errores de recolección)
 
 ## 3. Verificación en la GPU
 
