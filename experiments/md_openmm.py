@@ -61,7 +61,8 @@ def phi_torsions(system, top):
 
 
 def bug_torsion(system, top):
-    """φ (C-N-CA-C), término de periodicidad 2: k = 0.8 kJ/mol en vez del valor de ff14SB (ver RESULTS.md)."""
+    """φ (C-N-CA-C), término de periodicidad 2: ff14SB da k = 0.27 kcal/mol (1.12968 kJ/mol); el bug lo copia con los
+    dígitos transpuestos, 0.72 kcal/mol (3.01248 kJ/mol). El término n=3 (0.42 kcal/mol) no cambia."""
     import openmm.unit as u
     f, terms = phi_torsions(system, top)
     i, per, phase, k = next(t for t in terms if t[1] == 2)
@@ -69,7 +70,7 @@ def bug_torsion(system, top):
     f.setTorsionParameters(i, a, b, c, d, per, phase, BUG_K * u.kilojoule_per_mole)
 
 
-BUG_K = 0.8
+BUG_K = 0.72 * 4.184   # kJ/mol
 BUGS = {"phi_k2": bug_torsion}
 
 
@@ -188,7 +189,7 @@ def run(prod_ps, equil_ps, workers, n_double):
                 forcefield="amber14-all.xml + implicit/gbn2.xml", T_K=T_K, friction_per_ps=FRICTION_PS, dt_ps=DT_PS,
                 constraints="HBonds", nonbonded="NoCutoff", equil_ps=equil_ps, prod_ps=prod_ps,
                 frame_ps=STEPS_PER_FRAME * DT_PS, workers=workers, wall_total_s=time.perf_counter() - t0,
-                bug=dict(phi_k2=f"φ (C-N-CA-C) término n=2: k={BUG_K} kJ/mol en vez de ff14SB"))
+                bug=dict(phi_k2=f"φ (C-N-CA-C) término n=2: k = 0.72 kcal/mol ({BUG_K:.5f} kJ/mol) en vez de 0.27 kcal/mol (ff14SB)"))
     runs = [{k: v for k, v in r.items() if k not in ("phi", "psi")} for r in res]
     json.dump(dict(meta=meta, runs=runs), open(ROOT / "results" / "md_runs.json", "w"), indent=1)
     cl = classic({"single": ("single", ""), "bug:phi_k2": ("mixed", "phi_k2"), "double": ("double", "")})
