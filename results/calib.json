@@ -1,0 +1,21 @@
+{
+ "config": {
+  "N": 512,
+  "h": 0.5,
+  "dt": 0.02,
+  "u_star": 0.5,
+  "v_star": 1.0
+ },
+ "0.15": {
+  "ps_after_transient_mean": 1.0,
+  "ps_after_transient_min": 1,
+  "ps_after_transient_max": 1,
+  "first_t_ps_eq_1": 10.0
+ },
+ "0.1": {
+  "ps_after_transient_mean": 70.98,
+  "ps_after_transient_min": 57,
+  "ps_after_transient_max": 87,
+  "first_t_ps_eq_1": null
+ }
+}

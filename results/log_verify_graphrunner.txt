@@ -1,0 +1,21 @@
+validación u32-v32-c32-dt1: error máx. tras 200 pasos = 2.38e-07
+validación u16-v32-c32-dt1: error máx. tras 200 pasos = 2.96e-03
+validación u16-v16-c16-dt1: error máx. tras 200 pasos = 2.92e-02
+bench u32-v32-c32-dt1: 179.0 µs/paso [178.9-180.0] x1.000  | guardado: 189.4 µs/paso x1.000
+bench u16-v32-c32-dt1: 158.4 µs/paso [158.2-158.4] x1.131  | guardado: 160.8 µs/paso x1.178
+bench u16-v16-c16-dt1: 117.3 µs/paso [113.5-117.9] x1.527  | guardado: 120.4 µs/paso x1.574
+ECT holdout seed=100: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT holdout seed=101: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT holdout seed=102: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT holdout seed=103: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT holdout seed=104: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT cfg:u16-v16-c16-dt1 seed=400: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT cfg:u16-v16-c16-dt1 seed=401: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT cfg:u16-v16-c16-dt1 seed=402: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT cfg:u16-v16-c16-dt1 seed=403: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT cfg:u16-v16-c16-dt1 seed=404: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT bug:eps0 seed=500: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT bug:eps0 seed=501: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT bug:eps0 seed=502: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT bug:eps0 seed=503: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True
+ECT bug:eps0 seed=504: dif. máx. 0, conteos idénticos=True, muestra de u idéntica=True

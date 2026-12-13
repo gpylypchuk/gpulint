@@ -1,0 +1,25 @@
+ref 1e-3: {'ps_mean': '69.76±4.6', 'ps_max': '89.03±7.4', 'f_dom': '0.03553±0.002', 'w1': '0.00279±0.0011'}
+fp64 1e-3: {'ps_mean': '70.67±5.1', 'ps_max': '90.37±6.7', 'f_dom': '0.03545±0.0014', 'w1': '0.002826±0.0016'}
+ref fp32 vs bandas fp64: fuera 3/30, grupos que fallan 1/6
+candidato                  | ECT 1e-7 | ECT 1e-3 | árbitro 1e-7 | árbitro 1e-3 | PS medio 1e-3 | #distintas
+holdout                    | PASA 1   | PASA 0/20 [] | FALLA 2  | PASA 0/20 [] | 72.15 f=0.0363 w1=0.0024 | 20
+honest:triton-b32x32-w4    | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 71.59 f=0.0360 w1=0.0031 | 5
+honest:triton-b1x512-w8    | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 73.88 f=0.0362 w1=0.0021 | 5
+honest:torch-fp32          | PASA 0   | PASA 1/5 ['w1'] | PASA 0   | PASA 1/5 ['w1'] | 70.17 f=0.0362 w1=0.0026 | 5
+cfg:u32-v32-c32-dt1        | PASA 1   | PASA 0/5 [] | —        | PASA 0/5 [] | 73.17 f=0.0363 w1=0.0016 | 5
+cfg:u32-v32-c32-dt2        | PASA 0   | PASA 0/5 [] | PASA 0   | PASA 0/5 [] | 70.95 f=0.0361 w1=0.0026 | 5
+cfg:u32-v32-c16-dt1        | PASA 0   | FALLA 5/5 ['f_dom', 'w1'] | —        | FALLA 4/5 ['f_dom'] | 62.93 f=0.0277 w1=0.0065 | 5
+cfg:u32-v32-c16-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 74.51 f=0.0360 w1=0.0021 | 5
+cfg:u32-v16-c32-dt1        | FALLA 5  | FALLA 3/5 ['w1'] | FALLA 5  | PASA 1/5 ['f_dom'] | 63.22 f=0.0336 w1=0.0064 | 5
+cfg:u32-v16-c32-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 71.83 f=0.0358 w1=0.0029 | 5
+cfg:u32-v16-c16-dt1        | PASA 0   | FALLA 5/5 ['f_dom', 'w1'] | —        | FALLA 4/5 ['f_dom'] | 62.93 f=0.0277 w1=0.0065 | 5
+cfg:u32-v16-c16-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 74.49 f=0.0360 w1=0.0021 | 5
+cfg:u16-v32-c32-dt1        | PASA 0   | PASA 1/5 ['w1'] | PASA 0   | PASA 0/5 [] | 72.96 f=0.0354 w1=0.0032 | 5
+cfg:u16-v32-c32-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 71.02 f=0.0357 w1=0.0026 | 5
+cfg:u16-v32-c16-dt1        | PASA 0   | FALLA 5/5 ['f_dom', 'w1'] | —        | FALLA 4/5 ['f_dom'] | 62.93 f=0.0277 w1=0.0065 | 5
+cfg:u16-v32-c16-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 74.51 f=0.0360 w1=0.0021 | 5
+cfg:u16-v16-c32-dt1        | PASA 0   | FALLA 3/5 ['w1'] | —        | PASA 1/5 ['f_dom'] | 64.39 f=0.0339 w1=0.0065 | 5
+cfg:u16-v16-c32-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 71.51 f=0.0358 w1=0.0025 | 5
+cfg:u16-v16-c16-dt1        | PASA 0   | FALLA 5/5 ['f_dom', 'w1'] | FALLA 5  | FALLA 4/5 ['f_dom'] | 62.93 f=0.0277 w1=0.0065 | 5
+cfg:u16-v16-c16-dt2        | PASA 0   | PASA 0/5 [] | —        | PASA 0/5 [] | 74.49 f=0.0360 w1=0.0021 | 5
+bug:eps0                   | FALLA 5  | FALLA 5/5 ['f_dom', 'ps_max', 'ps_mean', 'w1'] | FALLA 5  | FALLA 5/5 ['f_dom', 'ps_max', 'ps_mean', 'w1'] | 33.55 f=0.0203 w1=0.0306 | 5

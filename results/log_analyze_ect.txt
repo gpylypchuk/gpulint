@@ -1,0 +1,56 @@
+
+=== a=0.15  floor_rel=0.0
+  ps_mean ref mean=1 sd=0 band=[1, 1]
+  ps_max  ref mean=1 sd=0 band=[1, 1]
+  f_dom   ref mean=0.030163 sd=3.97e-10 band=[0.030163, 0.030163]
+  w1      ref mean=0.0012701 sd=0.000684 band=[-0.00078326, 0.0033235]
+  Triton fp32 (holdout, 20)          fail 1/20 -> PASA ['w1']  ps=1.00 max=1.0 f=0.03016 w1=0.0014
+  Triton fp32 bloque 32x32 w4        fail 0/5 -> PASA []  ps=1.00 max=1.0 f=0.03016 w1=0.0012
+  Triton fp32 bloque 1x512 w8        fail 0/5 -> PASA []  ps=1.00 max=1.0 f=0.03016 w1=0.0011
+  Triton fp32 (cfg u32-v32-c32-dt1)  fail 0/5 -> PASA []  ps=1.00 max=1.0 f=0.03016 w1=0.0009
+  PyTorch fp32 sin fusionar          fail 1/5 -> PASA ['f_dom']  ps=1.00 max=1.0 f=0.03016 w1=0.0009
+  u32-v32-c32-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03014 w1=0.0011
+  u32-v32-c16-dt1                    fail 5/5 -> FALLA ['f_dom', 'w1']  ps=1.00 max=1.0 f=0.03007 w1=0.0027
+  u32-v32-c16-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03013 w1=0.0013
+  u32-v16-c32-dt1                    fail 5/5 -> FALLA ['f_dom', 'w1']  ps=1.00 max=1.0 f=0.03008 w1=0.0022
+  u32-v16-c32-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03012 w1=0.0013
+  u32-v16-c16-dt1                    fail 5/5 -> FALLA ['f_dom', 'w1']  ps=1.00 max=1.0 f=0.03007 w1=0.0027
+  u32-v16-c16-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03013 w1=0.0013
+  u16-v32-c32-dt1                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03014 w1=0.0011
+  u16-v32-c32-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03014 w1=0.0010
+  u16-v32-c16-dt1                    fail 5/5 -> FALLA ['f_dom', 'w1']  ps=1.00 max=1.0 f=0.03007 w1=0.0027
+  u16-v32-c16-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03013 w1=0.0013
+  u16-v16-c32-dt1                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03005 w1=0.0022
+  u16-v16-c32-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03012 w1=0.0012
+  u16-v16-c16-dt1                    fail 5/5 -> FALLA ['f_dom', 'w1']  ps=1.00 max=1.0 f=0.03007 w1=0.0027
+  u16-v16-c16-dt2                    fail 5/5 -> FALLA ['f_dom']  ps=1.00 max=1.0 f=0.03013 w1=0.0013
+  bug plantado ε0=0.002 (fp32)       fail 5/5 -> FALLA ['f_dom', 'ps_max', 'ps_mean', 'w1']  ps=26.28 max=32.6 f=0.03001 w1=0.0174
+  ref auto-check: 0/30 corridas ref fuera de banda (w1 leave-one-out)
+
+=== a=0.1  floor_rel=0.0
+  ps_mean ref mean=71.489 sd=5.26 band=[55.721, 87.258]
+  ps_max  ref mean=90.6 sd=6.18 band=[72.046, 109.15]
+  f_dom   ref mean=0.035326 sd=0.00195 band=[0.028921, 0.041182]
+  w1      ref mean=0.0026936 sd=0.00129 band=[-0.0011647, 0.0065519]
+  Triton fp32 (holdout, 20)          fail 1/20 -> PASA ['w1']  ps=70.99 max=91.4 f=0.03575 w1=0.0029
+  Triton fp32 bloque 32x32 w4        fail 0/5 -> PASA []  ps=69.02 max=90.4 f=0.03501 w1=0.0022
+  Triton fp32 bloque 1x512 w8        fail 0/5 -> PASA []  ps=70.10 max=89.4 f=0.03501 w1=0.0027
+  Triton fp32 (cfg u32-v32-c32-dt1)  fail 1/5 -> PASA ['f_dom']  ps=67.31 max=85.0 f=0.03392 w1=0.0025
+  PyTorch fp32 sin fusionar          fail 0/5 -> PASA []  ps=74.73 max=94.2 f=0.03610 w1=0.0021
+  u32-v32-c32-dt2                    fail 0/5 -> PASA []  ps=74.79 max=94.8 f=0.03617 w1=0.0035
+  u32-v32-c16-dt1                    fail 0/5 -> PASA []  ps=67.35 max=81.0 f=0.03195 w1=0.0046
+  u32-v32-c16-dt2                    fail 0/5 -> PASA []  ps=74.69 max=91.0 f=0.03566 w1=0.0021
+  u32-v16-c32-dt1                    fail 5/5 -> FALLA ['w1']  ps=56.95 max=76.8 f=0.03210 w1=0.0076
+  u32-v16-c32-dt2                    fail 0/5 -> PASA []  ps=73.84 max=91.0 f=0.03560 w1=0.0029
+  u32-v16-c16-dt1                    fail 0/5 -> PASA []  ps=67.35 max=81.0 f=0.03195 w1=0.0046
+  u32-v16-c16-dt2                    fail 0/5 -> PASA []  ps=74.69 max=91.0 f=0.03566 w1=0.0021
+  u16-v32-c32-dt1                    fail 0/5 -> PASA []  ps=71.13 max=90.2 f=0.03588 w1=0.0015
+  u16-v32-c32-dt2                    fail 0/5 -> PASA []  ps=75.16 max=94.8 f=0.03592 w1=0.0019
+  u16-v32-c16-dt1                    fail 0/5 -> PASA []  ps=67.35 max=81.0 f=0.03195 w1=0.0046
+  u16-v32-c16-dt2                    fail 0/5 -> PASA []  ps=74.69 max=91.0 f=0.03566 w1=0.0021
+  u16-v16-c32-dt1                    fail 0/5 -> PASA []  ps=63.68 max=84.4 f=0.03544 w1=0.0053
+  u16-v16-c32-dt2                    fail 0/5 -> PASA []  ps=79.45 max=98.6 f=0.03615 w1=0.0051
+  u16-v16-c16-dt1                    fail 0/5 -> PASA []  ps=67.35 max=81.0 f=0.03195 w1=0.0046
+  u16-v16-c16-dt2                    fail 0/5 -> PASA []  ps=74.69 max=91.0 f=0.03566 w1=0.0021
+  bug plantado ε0=0.002 (fp32)       fail 5/5 -> FALLA ['f_dom', 'ps_max', 'ps_mean', 'w1']  ps=28.82 max=49.4 f=0.02076 w1=0.0328
+  ref auto-check: 1/30 corridas ref fuera de banda (w1 leave-one-out)

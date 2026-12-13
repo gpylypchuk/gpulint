@@ -1,0 +1,25 @@
+peak copy bandwidth: 391.3 GB/s
+ronda 1/7
+ronda 2/7
+ronda 3/7
+ronda 4/7
+ronda 5/7
+ronda 6/7
+ronda 7/7
+triton-u32-v32-c32-dt1         185.5 us/paso [185.3-186.2]  x1.000/paso  x1.000/t.sim  piso 171.5us (92%)  valid=True err=2.4e-07
+triton-u32-v32-c32-dt2         179.0 us/paso [179.0-180.0]  x1.036/paso  x2.072/t.sim  piso 171.5us (96%)  valid=True err=4.3e-02
+triton-u32-v32-c16-dt1         189.6 us/paso [189.3-190.4]  x0.978/paso  x0.978/t.sim  piso 171.5us (90%)  valid=True err=2.9e-02
+triton-u32-v32-c16-dt2         184.1 us/paso [184.0-185.5]  x1.007/paso  x2.014/t.sim  piso 171.5us (93%)  valid=True err=4.4e-02
+triton-u32-v16-c32-dt1         157.4 us/paso [154.4-159.0]  x1.178/paso  x1.178/t.sim  piso 128.6us (82%)  valid=True err=2.7e-02
+triton-u32-v16-c32-dt2         157.7 us/paso [156.5-157.9]  x1.176/paso  x2.352/t.sim  piso 128.6us (82%)  valid=True err=4.3e-02
+triton-u32-v16-c16-dt1         155.3 us/paso [155.1-156.3]  x1.194/paso  x1.194/t.sim  piso 128.6us (83%)  valid=True err=2.9e-02
+triton-u32-v16-c16-dt2         159.4 us/paso [159.3-160.8]  x1.163/paso  x2.327/t.sim  piso 128.6us (81%)  valid=True err=4.4e-02
+triton-u16-v32-c32-dt1         160.4 us/paso [160.2-161.0]  x1.157/paso  x1.157/t.sim  piso 128.6us (80%)  valid=True err=3.0e-03
+triton-u16-v32-c32-dt2         153.9 us/paso [153.9-154.6]  x1.205/paso  x2.409/t.sim  piso 128.6us (84%)  valid=True err=4.4e-02
+triton-u16-v32-c16-dt1         166.1 us/paso [166.0-166.4]  x1.116/paso  x1.116/t.sim  piso 128.6us (77%)  valid=True err=2.9e-02
+triton-u16-v32-c16-dt2         157.8 us/paso [157.6-158.9]  x1.175/paso  x2.351/t.sim  piso 128.6us (82%)  valid=True err=4.4e-02
+triton-u16-v16-c32-dt1         119.0 us/paso [118.8-119.7]  x1.558/paso  x1.558/t.sim  piso 85.8us (72%)  valid=True err=3.2e-02
+triton-u16-v16-c32-dt2         118.9 us/paso [118.8-119.6]  x1.560/paso  x3.120/t.sim  piso 85.8us (72%)  valid=True err=4.4e-02
+triton-u16-v16-c16-dt1         120.1 us/paso [119.7-120.6]  x1.544/paso  x1.544/t.sim  piso 85.8us (71%)  valid=True err=2.9e-02
+triton-u16-v16-c16-dt2         120.0 us/paso [119.7-120.7]  x1.545/paso  x3.090/t.sim  piso 85.8us (71%)  valid=True err=4.4e-02
+pytorch-fp32                  3413.7 us/paso [3410.6-3414.0]  x0.054/paso  x0.054/t.sim  piso 171.5us (5%)  valid=True err=0.0e+00

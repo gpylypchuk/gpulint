@@ -1,0 +1,10 @@
+a=0.15 bug seed=500 ps=26.81/34 f=0.03001 finite=True
+a=0.15 bug seed=501 ps=22.46/27 f=0.03001 finite=True
+a=0.15 bug seed=502 ps=34.09/42 f=0.03001 finite=True
+a=0.15 bug seed=503 ps=22.25/27 f=0.03001 finite=True
+a=0.15 bug seed=504 ps=25.80/33 f=0.03001 finite=True
+a=0.1 bug seed=500 ps=36.10/57 f=0.02099 finite=True
+a=0.1 bug seed=501 ps=26.55/52 f=0.01962 finite=True
+a=0.1 bug seed=502 ps=34.14/55 f=0.02337 finite=True
+a=0.1 bug seed=503 ps=23.08/42 f=0.01913 finite=True
+a=0.1 bug seed=504 ps=24.21/41 f=0.02070 finite=True

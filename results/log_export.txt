@@ -1,0 +1,58 @@
+snapshots a=0.10, singularidades: {0: 120, 300: 1, 700: 5, 1000: 21, 1500: 56, 2000: 77}
+serie honesta re-corrida == results/ps_series.json: {'0.1': True, '0.15': True}
+ps_timeseries.csv: 1200 filas
+ect_runs.csv: 180 filas
+ect_bands.csv: 8 filas
+verdicts.csv: 21 filas
+classic_errors.csv: 75 filas
+largo a=0.1 fp32 semilla 1         err máx u 0.955 v 1.9 PS 85 (ref 76)
+largo a=0.1 fp32 bloque 32x32 w4   err máx u 0 v 0 PS 76 (ref 76)
+largo a=0.1 fp32 bloque 1x512 w8   err máx u 0 v 0 PS 76 (ref 76)
+largo a=0.1 CUDA fp32 naive        err máx u 0.969 v 1.96 PS 66 (ref 76)
+largo a=0.1 PyTorch fp32           err máx u 0.969 v 2.01 PS 85 (ref 76)
+largo a=0.1 fp64                   err máx u 0.971 v 1.95 PS 77 (ref 76)
+largo a=0.1 u32-v32-c32-dt2        err máx u 0.964 v 1.99 PS 76 (ref 76)
+largo a=0.1 u32-v32-c16-dt1        err máx u 0.984 v 1.99 PS 60 (ref 76)
+largo a=0.1 u32-v32-c16-dt2        err máx u 0.975 v 1.98 PS 65 (ref 76)
+largo a=0.1 u32-v16-c32-dt1        err máx u 0.976 v 2.01 PS 71 (ref 76)
+largo a=0.1 u32-v16-c32-dt2        err máx u 0.967 v 2.01 PS 82 (ref 76)
+largo a=0.1 u32-v16-c16-dt1        err máx u 0.984 v 1.99 PS 60 (ref 76)
+largo a=0.1 u32-v16-c16-dt2        err máx u 0.975 v 1.98 PS 65 (ref 76)
+largo a=0.1 u16-v32-c32-dt1        err máx u 0.974 v 1.89 PS 56 (ref 76)
+largo a=0.1 u16-v32-c32-dt2        err máx u 0.971 v 1.94 PS 72 (ref 76)
+largo a=0.1 u16-v32-c16-dt1        err máx u 0.984 v 1.99 PS 60 (ref 76)
+largo a=0.1 u16-v32-c16-dt2        err máx u 0.975 v 1.98 PS 65 (ref 76)
+largo a=0.1 u16-v16-c32-dt1        err máx u 0.973 v 2.05 PS 48 (ref 76)
+largo a=0.1 u16-v16-c32-dt2        err máx u 0.975 v 2 PS 76 (ref 76)
+largo a=0.1 u16-v16-c16-dt1        err máx u 0.984 v 1.99 PS 60 (ref 76)
+largo a=0.1 u16-v16-c16-dt2        err máx u 0.975 v 1.98 PS 65 (ref 76)
+largo a=0.1 bug eps0               err máx u 0.97 v 2.05 PS 34 (ref 76)
+largo a=0.1 trick:sr               err máx u 0.962 v 1.97 PS 96 (ref 76)
+largo a=0.1 trick:kahan8           err máx u 0.971 v 2 PS 78 (ref 76)
+largo a=0.15 fp32 semilla 1         err máx u 0.00106 v 0.000778 PS 1 (ref 1)
+largo a=0.15 fp32 bloque 32x32 w4   err máx u 0 v 0 PS 1 (ref 1)
+largo a=0.15 fp32 bloque 1x512 w8   err máx u 0 v 0 PS 1 (ref 1)
+largo a=0.15 CUDA fp32 naive        err máx u 5.58e-05 v 4.74e-05 PS 1 (ref 1)
+largo a=0.15 PyTorch fp32           err máx u 0.000133 v 7.01e-05 PS 1 (ref 1)
+largo a=0.15 fp64                   err máx u 5.93e-05 v 2.82e-05 PS 1 (ref 1)
+largo a=0.15 u32-v32-c32-dt2        err máx u 0.94 v 1.13 PS 1 (ref 1)
+largo a=0.15 u32-v32-c16-dt1        err máx u 0.948 v 1.74 PS 1 (ref 1)
+largo a=0.15 u32-v32-c16-dt2        err máx u 0.947 v 1.31 PS 1 (ref 1)
+largo a=0.15 u32-v16-c32-dt1        err máx u 0.948 v 1.73 PS 1 (ref 1)
+largo a=0.15 u32-v16-c32-dt2        err máx u 0.948 v 1.37 PS 1 (ref 1)
+largo a=0.15 u32-v16-c16-dt1        err máx u 0.948 v 1.74 PS 1 (ref 1)
+largo a=0.15 u32-v16-c16-dt2        err máx u 0.947 v 1.31 PS 1 (ref 1)
+largo a=0.15 u16-v32-c32-dt1        err máx u 0.944 v 1.12 PS 1 (ref 1)
+largo a=0.15 u16-v32-c32-dt2        err máx u 0.941 v 1.15 PS 1 (ref 1)
+largo a=0.15 u16-v32-c16-dt1        err máx u 0.948 v 1.74 PS 1 (ref 1)
+largo a=0.15 u16-v32-c16-dt2        err máx u 0.947 v 1.31 PS 1 (ref 1)
+largo a=0.15 u16-v16-c32-dt1        err máx u 0.948 v 1.72 PS 1 (ref 1)
+largo a=0.15 u16-v16-c32-dt2        err máx u 0.948 v 1.38 PS 1 (ref 1)
+largo a=0.15 u16-v16-c16-dt1        err máx u 0.948 v 1.74 PS 1 (ref 1)
+largo a=0.15 u16-v16-c16-dt2        err máx u 0.947 v 1.31 PS 1 (ref 1)
+largo a=0.15 bug eps0               err máx u 0.96 v 1.78 PS 22 (ref 1)
+largo a=0.15 trick:sr               err máx u 0.946 v 1.14 PS 1 (ref 1)
+largo a=0.15 trick:kahan8           err máx u 0.942 v 1.07 PS 1 (ref 1)
+long_rollout_error.csv: 48 filas
+mc_runs.csv: 71 filas
+cuda_bench.csv: 55 filas
