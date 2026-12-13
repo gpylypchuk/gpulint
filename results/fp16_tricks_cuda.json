@@ -1,0 +1,169 @@
+{
+ "ect": {
+  "rn": {
+   "kernelcop": {
+    "n_runs": 5,
+    "n_fail": 1,
+    "passed": true,
+    "groups_failed": 0,
+    "n_groups": 1,
+    "reasons": [
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 65.06800000000001,
+     "ps_max": 83.4,
+     "f_dom": 0.03433059572381878,
+     "w1": 0.005437657494181981
+    }
+   },
+   "arbiter": {
+    "n_runs": 5,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "n_groups": 1,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 65.06800000000001,
+     "ps_max": 83.4,
+     "f_dom": 0.03433059572381878,
+     "w1": 0.004062340067563294
+    }
+   }
+  },
+  "sr": {
+   "kernelcop": {
+    "n_runs": 20,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "n_groups": 4,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 72.9995,
+     "ps_max": 91.35,
+     "f_dom": 0.036037701420410004,
+     "w1": 0.0026664721916895597
+    }
+   },
+   "arbiter": {
+    "n_runs": 20,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "n_groups": 4,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 72.9995,
+     "ps_max": 91.35,
+     "f_dom": 0.036037701420410004,
+     "w1": 0.002672337830685466
+    }
+   }
+  },
+  "kahan8": {
+   "kernelcop": {
+    "n_runs": 20,
+    "n_fail": 1,
+    "passed": true,
+    "groups_failed": 0,
+    "n_groups": 4,
+    "reasons": [
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 71.759,
+     "ps_max": 90.7,
+     "f_dom": 0.03590173410023305,
+     "w1": 0.003004961688026096
+    }
+   },
+   "arbiter": {
+    "n_runs": 20,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "n_groups": 4,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 71.759,
+     "ps_max": 90.7,
+     "f_dom": 0.03590173410023305,
+     "w1": 0.002620488169018879
+    }
+   }
+  }
+ },
+ "bench": {
+  "peak_bw_GBps": 392.8952421356275,
+  "results": [
+   {
+    "kind": "cuda:u32-v32-c32-dt1-naive",
+    "us_med": 173.08480262756348,
+    "us_min": 172.99039840698242,
+    "us_max": 173.44663619995117,
+    "speedup_vs_cuda_fp32": 1.0,
+    "speedup_vs_triton_fp32": 1.1082659747448615,
+    "bytes_per_cell": 16,
+    "frac_floor": 0.9868341735008767,
+    "max_err_vs_torch": 2.384185791015625e-07
+   },
+   {
+    "kind": "triton:u32-v32-c32-dt1",
+    "us_med": 191.8239974975586,
+    "us_min": 191.67759895324707,
+    "us_max": 192.16959953308105,
+    "speedup_vs_cuda_fp32": 0.9023104767158571,
+    "speedup_vs_triton_fp32": 1.0,
+    "bytes_per_cell": 16,
+    "frac_floor": 0.8904308135310748,
+    "max_err_vs_torch": 2.384185791015625e-07
+   },
+   {
+    "kind": "cuda:u16-v32-c32-dt1-vec2",
+    "us_med": 130.66976070404053,
+    "us_min": 130.36407947540283,
+    "us_max": 130.8789587020874,
+    "speedup_vs_cuda_fp32": 1.3245972265885646,
+    "speedup_vs_triton_fp32": 1.4680060364695158,
+    "bytes_per_cell": 12,
+    "frac_floor": 0.9803683569915597,
+    "max_err_vs_torch": 0.00295865535736084
+   },
+   {
+    "kind": "cudatrick:rn",
+    "us_med": 90.3986406326294,
+    "us_min": 90.22647857666016,
+    "us_max": 98.90671730041504,
+    "speedup_vs_cuda_fp32": 1.9146836878992681,
+    "speedup_vs_triton_fp32": 2.1219787836977684,
+    "bytes_per_cell": 8,
+    "frac_floor": 0.9447376473318423,
+    "max_err_vs_torch": 0.032170891761779785
+   },
+   {
+    "kind": "cudatrick:sr",
+    "us_med": 107.34055995941162,
+    "us_min": 106.8836784362793,
+    "us_max": 133.96480083465576,
+    "speedup_vs_cuda_fp32": 1.6124827622756164,
+    "speedup_vs_triton_fp32": 1.7870597802926729,
+    "bytes_per_cell": 8,
+    "frac_floor": 0.7956265469973343,
+    "max_err_vs_torch": 0.12241673469543457
+   },
+   {
+    "kind": "cudatrick:kahan8",
+    "us_med": 117.42215633392334,
+    "us_min": 117.112717628479,
+    "us_max": 144.11983966827393,
+    "speedup_vs_cuda_fp32": 1.4740386996074877,
+    "speedup_vs_triton_fp32": 1.6336269362321405,
+    "bytes_per_cell": 10,
+    "frac_floor": 0.9091448511471638,
+    "max_err_vs_torch": 0.002955198287963867
+   }
+  ]
+ }
+}

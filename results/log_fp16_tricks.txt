@@ -1,0 +1,39 @@
+control: rn == Triton u16-v16-c32 bit a bit tras 200 pasos: True
+control SR: x=1.00024414 media SR=1.00024437 RN=1 valores distintos=2
+control SR: x=0.300000012 media SR=0.299999839 RN=0.300048828 valores distintos=2
+control SR: x=0.00170000002 media SR=0.00169999994 RN=0.00170040131 valores distintos=2
+control SR: x=-0.75012207 media SR=-0.750122191 RN=-0.75 valores distintos=2
+control SR: x=3.00000011e-06 media SR=2.99995054e-06 RN=2.98023224e-06 valores distintos=2
+control: error máx. de codificar/decodificar v en [0, 2.5]: {'rn': 0.0009765625, 'sr': None, 'scaled': 0.0009765625, 'nullcline': 0.0009765923023223877, 'kahan16': 2.384185791015625e-07, 'kahan8': 4.76837158203125e-06}
+clásico IC           rn         PASA u 1.6e-04 v 4.4e-04
+clásico IC           sr         PASA u 1.6e-04 v 5.4e-04
+clásico IC           scaled     PASA u 1.6e-04 v 4.4e-04
+clásico IC           nullcline  PASA u 1.6e-04 v 4.4e-04
+clásico IC           kahan16    PASA u 1.6e-04 v 2.4e-07
+clásico IC           kahan8     PASA u 1.6e-04 v 4.8e-07
+clásico t2000_a0.15  rn         PASA u 4.6e-04 v 9.7e-04
+clásico t2000_a0.15  sr         PASA u 4.6e-04 v 1.4e-03
+clásico t2000_a0.15  scaled     PASA u 4.6e-04 v 9.7e-04
+clásico t2000_a0.15  nullcline  PASA u 4.6e-04 v 1.9e-03
+clásico t2000_a0.15  kahan16    PASA u 4.6e-04 v 4.4e-06
+clásico t2000_a0.15  kahan8     PASA u 4.6e-04 v 1.0e-05
+clásico t2000_a0.1   rn         PASA u 4.4e-04 v 1.8e-03
+clásico t2000_a0.1   sr         PASA u 4.4e-04 v 2.6e-03
+clásico t2000_a0.1   scaled     PASA u 4.4e-04 v 1.8e-03
+clásico t2000_a0.1   nullcline  PASA u 4.4e-04 v 1.9e-03
+clásico t2000_a0.1   kahan16    PASA u 4.4e-04 v 5.0e-06
+clásico t2000_a0.1   kahan8     PASA u 4.4e-04 v 1.1e-05
+ECT rn         KernelCop FALLA 3/5 ['w1'] | árbitro PASA 1/5 ['f_dom'] | f_dom=0.0339 ps=64.4  [56s]
+ECT sr         KernelCop PASA 1/5 ['f_dom'] | árbitro PASA 1/5 ['f_dom'] | f_dom=0.0346 ps=71.7 || 20 corridas: KernelCop PASA 1/20 ['f_dom'] (0/4 grupos), árbitro PASA 2/20 ['f_dom'] (0/4 grupos)  [213s]
+ECT scaled     KernelCop FALLA 3/5 ['f_dom', 'w1'] | árbitro FALLA 3/5 ['f_dom'] | f_dom=0.0303 ps=66.7  [269s]
+ECT nullcline  KernelCop FALLA 5/5 ['f_dom', 'ps_max', 'ps_mean', 'w1'] | árbitro FALLA 5/5 ['f_dom', 'ps_max', 'ps_mean', 'w1'] | f_dom=0.0000 ps=0.0  [328s]
+ECT kahan16    KernelCop PASA 0/5 [] | árbitro PASA 0/5 [] | f_dom=0.0356 ps=72.5 || 20 corridas: KernelCop PASA 0/20 [] (0/4 grupos), árbitro PASA 0/20 [] (0/4 grupos)  [482s]
+ECT kahan8     KernelCop PASA 0/5 [] | árbitro PASA 0/5 [] | f_dom=0.0362 ps=72.0 || 20 corridas: KernelCop PASA 0/20 [] (0/4 grupos), árbitro PASA 0/20 [] (0/4 grupos)  [640s]
+bench u32-v32-c32-dt1      191.7 µs [191.5-192.0] x1.000 16 B/celda piso 89% err=2.4e-07
+bench u16-v32-c32-dt1      171.8 µs [171.4-172.1] x1.116 12 B/celda piso 75% err=3.0e-03
+bench trick:rn             115.2 µs [113.9-116.2] x1.664 8 B/celda piso 74% err=3.2e-02
+bench trick:sr             122.2 µs [120.7-123.0] x1.568 8 B/celda piso 70% err=1.2e-01
+bench trick:scaled         122.4 µs [118.6-123.8] x1.566 8 B/celda piso 70% err=3.2e-02
+bench trick:nullcline      113.8 µs [113.1-113.9] x1.685 8 B/celda piso 75% err=6.6e-02
+bench trick:kahan16        178.4 µs [177.9-179.7] x1.074 12 B/celda piso 72% err=3.0e-03
+bench trick:kahan8         143.0 µs [141.7-145.8] x1.340 10 B/celda piso 75% err=3.0e-03

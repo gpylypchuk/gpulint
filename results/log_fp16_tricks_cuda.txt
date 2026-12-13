@@ -1,0 +1,9 @@
+ECT CUDA rn      KernelCop PASA 1/5 (0/1 grupos) ['w1'] | árbitro PASA 0/5 (0/1 grupos) [] | f_dom=0.0343 ps=65.1 [57s]
+ECT CUDA sr      KernelCop PASA 0/20 (0/4 grupos) [] | árbitro PASA 0/20 (0/4 grupos) [] | f_dom=0.0360 ps=73.0 [158s]
+ECT CUDA kahan8  KernelCop PASA 1/20 (0/4 grupos) ['w1'] | árbitro PASA 0/20 (0/4 grupos) [] | f_dom=0.0359 ps=71.8 [255s]
+bench cuda:u32-v32-c32-dt1-naive     173.1 µs [173.0-173.4] x1.000 vs CUDA fp32, x1.108 vs Triton fp32, 16 B/celda, piso 99%, err 2.4e-07
+bench triton:u32-v32-c32-dt1         191.8 µs [191.7-192.2] x0.902 vs CUDA fp32, x1.000 vs Triton fp32, 16 B/celda, piso 89%, err 2.4e-07
+bench cuda:u16-v32-c32-dt1-vec2      130.7 µs [130.4-130.9] x1.325 vs CUDA fp32, x1.468 vs Triton fp32, 12 B/celda, piso 98%, err 3.0e-03
+bench cudatrick:rn                    90.4 µs [90.2-98.9] x1.915 vs CUDA fp32, x2.122 vs Triton fp32, 8 B/celda, piso 94%, err 3.2e-02
+bench cudatrick:sr                   107.3 µs [106.9-134.0] x1.612 vs CUDA fp32, x1.787 vs Triton fp32, 8 B/celda, piso 80%, err 1.2e-01
+bench cudatrick:kahan8               117.4 µs [117.1-144.1] x1.474 vs CUDA fp32, x1.634 vs Triton fp32, 10 B/celda, piso 91%, err 3.0e-03
