@@ -166,6 +166,17 @@ Limitaciones:
   con el programa correcto, y solo t = 240 sostiene la reentrada. Con el bug la ventana vulnerable cae en otro momento,
   así que "el bug no hace arritmia" depende de ese ajuste y no es una propiedad general del bug.
 
+## Dinámica molecular (exploratorio)
+
+Tercer dominio: `python -m gpulint check <fp32|fp16|bug:eps> --dominio md` ([RESULTS.md, sección 12](RESULTS.md#12-dinámica-molecular-fluido-de-lennard-jones-rama-md-kernel)).
+Es un **fluido de Lennard-Jones** (4000 partículas, simulador propio en PyTorch, RTX 5060), **no una proteína**.
+
+- Un parámetro de Lennard-Jones mal copiado un 0,5 % (ε = 0.995 en lugar de 1.0) **pasa el test clásico** (error
+  máximo de fuerza 0.51, bajo el `allclose` de 1e-2 relativo) y **GPULint lo detecta en 5 de 5 corridas** por la energía
+  potencial media (−4.660 contra la banda [−4.694, −4.685]). El árbitro fp64 coincide (5/5).
+- Limitaciones: un solo estado termodinámico; el árbitro usó **10 corridas** fp64, no 30; g(r) y la difusión no
+  detectan nada: discriminan solo T y U.
+
 ## Limitaciones
 
 - **Punto ciego del dt × 2.** Duplicar el paso de tiempo da 2× por tiempo simulado y pasa GPULint y también el
