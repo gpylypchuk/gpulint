@@ -2,7 +2,7 @@
 
 ## 1. Harness
 
-- [ ] 1.1 Copiar `harness/classic.py` y `harness/bench.py` sin cambios; verificar con `diff` que son idénticos (incluida la línea `self._step_once = step_once`) y que `import harness.bench, harness.classic` funciona en la Mac
+- [x] 1.1 Copiar `harness/classic.py` y `harness/bench.py` sin cambios; verificar con `diff` que son idénticos (incluida la línea `self._step_once = step_once`) y que `import harness.bench, harness.classic` funciona en la Mac
 - [ ] 1.2 Copiar `tests/test_harness.py` con el import de Triton vía `sims._triton` y verificar con `diff` que es el único cambio y que en la Mac se recolecta sin errores
 - [ ] 1.3 Escribir `tests/test_graphrunner.py` (regresión del arreglo: estado vivo vía weakref) y verificar en la Mac que se recolecta (se saltea sin CUDA)
 
