@@ -722,3 +722,49 @@ video tiene tres cuadros con actividad (t=0, 50, 100).
 - Grilla cambiada a 192³ (ver arriba). La CI usa anchos físicos y no fracciones de N.
 - El largo del filamento es una aproximación: cuenta singularidades por corte z, así que un tramo paralelo a z suma
   1 por corte y uno oblicuo cuenta distinto.
+
+## Demo visual: ventrículos idealizados (rama `heart-demo`)
+
+**Demo visual, no es un resultado.** Los veredictos cuantitativos de KernelCop son los del modelo 2D. Scripts:
+`sims/heart_3d.py` (geometría, kernel con máscara; test de 1 paso contra PyTorch con máscara en
+`tests/test_heart_3d.py`), `experiments/heart_demo.py` (ajuste del S2 y corridas), `experiments/heart_video.py`
+(video y portada). Resultados: `results/heart_ajuste.json`, `results/heart_demo.json`, `results/log_heart_demo.txt`.
+
+**Modelo:** el mismo Aliev–Panfilov del 3D (a=0.10, h=0.5, dt=0.02). Solo se actualizan las celdas de tejido; en el
+Laplaciano, un vecino fuera del tejido cuenta como la propia celda (sin flujo en la superficie), y fuera del tejido
+u = v = 0. Grilla 256³ (128 u. por lado), **430 µs/paso** (≈ 21 s cada 1000 u.t.); una corrida de 1600 u.t. con
+registro tarda 31–38 s. Con h=0.5 alcanzó: no hizo falta h=1.0.
+
+**Geometría** (unidades del modelo; eje largo z, base cortada en z=120):
+- VI: elipsoide prolato truncado; endocardio con radio 30 y semieje largo 98, pared de 13. La punta queda en z≈9.
+- VD: media luna pegada al costado +x; endocardio con semiejes (52, 38, 82) centrado en x=64, pared libre de 7. Su cavidad es
+  el elipsoide menos el epicardio del VI, así que comparte el septo.
+- Tejido: 2 539 098 celdas (15 % de la grilla). Caja que lo contiene: 118 × 90 × 111 u. (x, y, z).
+- Un latido desde la punta activa todo el tejido en ~72 u.t., y todo vuelve al reposo hacia t≈120.
+
+**Protocolo (fijo para todas las corridas):** S1 = u=1 en una esfera de radio 6 en la punta del VI, en t=0 y t=160.
+S2 = u=1 en una esfera de radio 12 en la pared libre del VI a media altura (lado opuesto al VD, z=65), en t=240.
+
+**Ajuste del S2** (fp32 honesto; se barrió el instante del S2 de t=220 a t=300 cada 5 u.t., y se miró si quedaba
+actividad 300 u.t. después): solo **t=240** sostiene la reentrada. En 220–230 el S2 cae en tejido refractario y no
+propaga; en 235 y en 245–300 genera una onda que se apaga sola. La ventana vulnerable es angosta. Confirmación: con
+S2 en t=240, la arritmia se sostiene hasta el final de la corrida (t=1600, 1360 u.t.), con ~50 % de tejido excitado en
+promedio y frentes que se rompen (fibrilación).
+
+**Corridas con el mismo protocolo:**
+
+| Corrida | Qué pasa |
+|---|---|
+| fp32 honesto | 2 latidos normales; el S2 dispara una reentrada que dura hasta t=1600 (media 52 % excitado después de t=390) |
+| bug ε0=0.002 | cada latido mantiene el tejido excitado más tiempo (63 % en t=100, contra 23 %); el S2 no dispara arritmia y la actividad termina en t≈288 |
+| todo fp16 | igual que fp32 a simple vista: reentrada sostenida hasta t=1600 (media 52 %) |
+
+- La diferencia del bug se ve **desde el primer latido**, no solo en la arritmia. Además, el instante del S2 se ajustó
+  con el programa correcto: con el bug, la recuperación es más lenta y la ventana vulnerable cae en otro momento.
+  "El bug no hace arritmia" depende de ese ajuste; no es una propiedad general del bug.
+- fp16 no muestra diferencia visible en esta demo.
+
+**Video:** `figures/heart/corazon_demo.mp4` (1920×1080, 24 fps, 40 s). **Portada:** `figures/heart/portada_arritmia.png`
+(programa correcto en t=700, plena arritmia). **Respaldo:** `heart_demo.zip` (no versionado, 217 MiB): la geometría
+(máscara empaquetada, malla de superficie, índice de celda por vértice) y, por corrida, el voltaje en la superficie
+cada 2 u.t., el volumen 128³ cada 10 u.t. y la fracción de tejido excitado, más el volumen completo del correcto en t=700.
