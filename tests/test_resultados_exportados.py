@@ -1,6 +1,6 @@
 """Regresión: el código migrado reproduce, desde los datos de export/, las bandas y los veredictos publicados.
 
-No viene de ../kernelcop/tests y no usa GPU: recalcula con ect.make_bands / ect.verdict a partir de los invariantes
+No viene de los tests del repo de desarrollo original y no usa GPU: recalcula con ect.make_bands / ect.verdict a partir de los invariantes
 exportados (RESULTS.md sección 6 y sección 7) y compara con lo guardado.
 """
 import csv

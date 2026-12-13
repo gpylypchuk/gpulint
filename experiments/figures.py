@@ -42,8 +42,8 @@ def mark(passed):
 
 
 def status_legend(ax, loc="lower right", **kw):
-    h = [Line2D([], [], ls="", ms=8, **mark(True), label="pasa KernelCop"),
-         Line2D([], [], ls="", ms=8, **mark(False), label="falla KernelCop")]
+    h = [Line2D([], [], ls="", ms=8, **mark(True), label="pasa GPULint"),
+         Line2D([], [], ls="", ms=8, **mark(False), label="falla GPULint")]
     ax.legend(handles=h, loc=loc, **kw)
 
 
@@ -125,7 +125,7 @@ def fig_b():
     save(fig, "b_bandas_ect.png")
 
 
-# ----------------------------------------------------------------------------- c) clásico vs KernelCop
+# ----------------------------------------------------------------------------- c) clásico vs GPULint
 def fig_c():
     c1 = json.load(open("results/classic_step1.json"))
     c2 = json.load(open("results/classic_dt2.json"))
@@ -154,17 +154,17 @@ def fig_c():
         ax.scatter([e], [y], s=70, zorder=3, edgecolors="white", linewidths=0.8,
                    c=mark(ok)["color"], marker=mark(ok)["marker"])
         ax.text(e / 1.6, y + 0.22, f"{e:.1e}", va="bottom", ha="right", fontsize=8.5, color=TXT2)
-        ax.annotate(f"KernelCop: {'PASA' if ok else 'FALLA'}", xy=(1.01, y), xycoords=("axes fraction", "data"),
+        ax.annotate(f"GPULint: {'PASA' if ok else 'FALLA'}", xy=(1.01, y), xycoords=("axes fraction", "data"),
                     va="center", fontsize=9, fontweight="normal" if ok else "bold")
     ax.set_xscale("log"); ax.set_xlim(1e-8, 1)
     ax.set_yticks(ys); ax.set_yticklabels([r[0] for r in rows]); ax.grid(axis="y", visible=False)
     ax.set_xlabel("Error máximo de 1 paso contra la referencia PyTorch fp32 (u y v, estados desarrollados)")
-    ax.set_title("Test clásico vs. KernelCop: todos pasan allclose, no todos conservan la dinámica", loc="left")
+    ax.set_title("Test clásico vs. GPULint: todos pasan allclose, no todos conservan la dinámica", loc="left")
     status_legend(ax, loc="lower left", bbox_to_anchor=(0, -0.32), ncol=2)
     fig.text(0.01, -0.06, "* dt×2: 1 paso de 2·dt contra 2 pasos de referencia (mismo tiempo simulado). "
-             "Veredicto KernelCop: a = 0.10, ruido 1e-3.", fontsize=8.5, color=TXT2)
+             "Veredicto GPULint: a = 0.10, ruido 1e-3.", fontsize=8.5, color=TXT2)
     fig.tight_layout(rect=(0, 0, 0.86, 1))
-    save(fig, "c_clasico_vs_kernelcop.png")
+    save(fig, "c_clasico_vs_gpulint.png")
 
 
 # ----------------------------------------------------------------------------- d) velocidad vs correctitud
@@ -200,7 +200,7 @@ def fig_d(bench_path="results/bench_2048.json", out="d_velocidad_vs_correctitud.
             t, off = labels[lab]
             ax.annotate(t, (x, y), xytext=off, textcoords="offset points", fontsize=8.5, color=TXT)
     x, y = next((p[0], p[1]) for p in pts if p[3] == "cfg:u16-v32-c32-dt1")
-    ax.annotate(f"u fp16 + v fp32: {sx['cfg:u16-v32-c32-dt1']:.2f}×\nla más rápida con dt×1 que pasa\nKernelCop y el árbitro fp64",
+    ax.annotate(f"u fp16 + v fp32: {sx['cfg:u16-v32-c32-dt1']:.2f}×\nla más rápida con dt×1 que pasa\nGPULint y el árbitro fp64",
                 (x, y), xytext=(x * 0.33, 9), fontsize=9.5, fontweight="bold", color=TXT,
                 arrowprops=dict(arrowstyle="->", color=TXT, lw=1))
     ax.set_xscale("log")
@@ -239,5 +239,11 @@ def fig_e():
     save(fig, "e_singularidades_vs_tiempo.png")
 
 
+def fig_d_v2():
+    """Figura d con el benchmark re-medido después del arreglo del GraphRunner (RESULTS.md, "Verificación del bug")."""
+    fig_d("results/bench_2048_v2_run1.json", "d_velocidad_vs_correctitud_v2.png",
+          note="\nSpeedups re-medidos con el harness corregido (results/bench_2048_v2_run1.json).")
+
+
 if __name__ == "__main__":
-    fig_a(); fig_b(); fig_c(); fig_d(); fig_e()
+    fig_a(); fig_b(); fig_c(); fig_d(); fig_d_v2(); fig_e()

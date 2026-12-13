@@ -1,4 +1,4 @@
-"""Tests del árbitro fp64. No vienen de ../kernelcop/tests.
+"""Tests del árbitro fp64. No viene de los tests del repo de desarrollo original.
 
 GPU: el kernel en modo fp64 contra la misma ecuación evaluada en fp64 en el test.
 CPU: nombre y prioridad del modo fp64, y que results/arbiter.json respalda las cifras de RESULTS.md sección 5.

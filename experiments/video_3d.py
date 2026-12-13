@@ -2,7 +2,7 @@
 
 Paneles: "Programa correcto" (fp32 honesto, semilla 0) y "Programa con un número mal copiado" (bug ε0, semilla 0).
 Superficie: contorno u = 0.5 de los cuadros uint8 64³ (cada 50 u.t., 0..3000). Contador: % de celdas con u > 0.5.
-Salida: figures/3d/kernelcop_3d.mp4 (1920×1080, 24 fps, 25 s) y figures/3d/portada_programa_correcto.png
+Salida: figures/3d/gpulint_3d.mp4 (1920×1080, 24 fps, 25 s) y figures/3d/portada_programa_correcto.png
 (estado final 192³ del programa correcto).
 Uso (WSL): python experiments/video_3d.py [--solo-portada] [--preview]
 """
@@ -67,7 +67,7 @@ SUBS = [
     (T_TEST, T_RUN, "La prueba que se usa hoy compara un solo instante… y dice que son iguales."),
     (T_RUN, T_RUN_B, "Pero si dejamos correr la simulación…"),
     (T_RUN_B, T_END, "…con el error, la actividad eléctrica se apaga."),
-    (T_END, T_TOTAL, "KernelCop corre la simulación completa y detecta la diferencia."),
+    (T_END, T_TOTAL, "GPULint corre la simulación completa y detecta la diferencia."),
 ]
 DEG_PER_S = 7.0  # giro de cámara durante la animación (lento)
 
@@ -150,8 +150,8 @@ def compose(t, left, right):
             for x0 in PANEL_X:
                 text_center(d, x0 + PANEL_W / 2, y_lab, "Prueba estándar: ✓ iguales", font(44), GRAY)
         if t >= T_END:
-            text_center(d, PANEL_X[0] + PANEL_W / 2, y_lab, "KernelCop: ✓ correcto", font(46, True), GREEN)
-            text_center(d, PANEL_X[1] + PANEL_W / 2, y_lab, "KernelCop: ✗ detectó el error", font(46, True), RED)
+            text_center(d, PANEL_X[0] + PANEL_W / 2, y_lab, "GPULint: ✓ correcto", font(46, True), GREEN)
+            text_center(d, PANEL_X[1] + PANEL_W / 2, y_lab, "GPULint: ✗ detectó el error", font(46, True), RED)
         # franja de subtítulos
         d.line([(60, STRIP_Y), (W - 60, STRIP_Y)], fill=(225, 225, 225), width=2)
         for a, b, s in SUBS:
@@ -174,7 +174,7 @@ def video(preview=False):
         for t in (2.0, 6.0, 9.5, 12.0, 16.0, 19.9, 23.0):
             compose(t, left, right).save(OUT / f"_preview_{t:04.1f}.png")
         return
-    path = OUT / "kernelcop_3d.mp4"
+    path = OUT / "gpulint_3d.mp4"
     w = imageio_ffmpeg.write_frames(str(path), (W, H), fps=FPS, codec="libx264", quality=None, macro_block_size=1,
                                     output_params=["-crf", "20", "-preset", "slow", "-pix_fmt", "yuv420p",
                                                    "-movflags", "+faststart"])

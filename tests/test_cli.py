@@ -1,12 +1,12 @@
-"""CLI de punta a punta. No viene de ../kernelcop/tests.
+"""CLI de punta a punta. No viene de los tests del repo de desarrollo original.
 
 CPU: la ayuda. GPU: `check` en el dominio Monte Carlo (la referencia se arma en ~1 s); los veredictos esperados son los
-de RESULTS.md ("CLI de demo"): bug:ito falla KernelCop y el árbitro, fp32 pasa los dos.
+de RESULTS.md ("CLI de demo"): bug:ito falla GPULint y el árbitro, fp32 pasa los dos.
 """
 import pytest
 import torch
 
-from kernelcop.__main__ import main
+from gpulint.__main__ import main
 
 
 def test_ayuda(capsys, monkeypatch, tmp_path):
@@ -29,7 +29,7 @@ def test_check_mc_punta_a_punta(cand, code, capsys, monkeypatch, tmp_path):
 
 def test_banda_recortada_a_cero_solo_en_pantalla():
     import ect
-    from kernelcop.cardiac import band_text
+    from gpulint.cardiac import band_text
     b = ect.Bands(lo=dict(ps_mean=-14.2, ps_max=-3.0, f_dom=-0.001, w1=-0.29),
                   hi=dict(ps_mean=1494.0, ps_max=2109.0, f_dom=0.0645, w1=0.44))
     assert band_text(b, "w1") == "[0, 0.44]"

@@ -1,4 +1,4 @@
-"""Las cifras de RESULTS.md sección 9 salen de results/fp16_tricks*.json. No viene de ../kernelcop/tests (CPU)."""
+"""Las cifras de RESULTS.md sección 9 salen de results/fp16_tricks*.json. No viene de los tests del repo de desarrollo original (CPU)."""
 import json
 from pathlib import Path
 

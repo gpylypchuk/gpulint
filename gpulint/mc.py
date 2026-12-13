@@ -79,7 +79,7 @@ def check(cand: str, m: int, with_speed: bool):
     cfg = parse(cand)
     p = MCParams()
     A = analytic_bgk(p)
-    ui.header(f"KernelCop · Monte Carlo opción barrera · candidato: {label(cfg)}")
+    ui.header(f"GPULint · Monte Carlo opción barrera · candidato: {label(cfg)}")
     print(f"  S0={p.S0:g} K={p.K:g} H={p.H:g} r={p.r} σ={p.sigma} T={p.T:g}, {p.m} fechas, {p.n_paths} caminos por corrida")
 
     g = torch.Generator(device="cuda").manual_seed(7)
@@ -90,7 +90,7 @@ def check(cand: str, m: int, with_speed: bool):
 
     ref = reference(p)
     runs, bands, v, va = evaluate(cfg, p, ref, A, m)
-    ui.header("2. KernelCop: invariantes vs. bandas de 30 corridas fp32")
+    ui.header("2. GPULint: invariantes vs. bandas de 30 corridas fp32")
     rows = []
     for k in KEYS:
         vals = [r[k] for r in runs]
@@ -99,7 +99,7 @@ def check(cand: str, m: int, with_speed: bool):
                      " ".join(f"{q:.5g}{ui.mark(b)}" for q, b in zip(vals, inside)),
                      f"{sum(not b for b in inside)}/{len(vals)} fuera"])
     ui.table(rows, ["invariante", "banda", "corridas", ""])
-    print(f"\n  KernelCop: {ui.ok(v['passed'])}  ({v['n_fail']}/{v['n_runs']} corridas fuera; falla si ≥ {ect.FAIL_RUNS})")
+    print(f"\n  GPULint: {ui.ok(v['passed'])}  ({v['n_fail']}/{v['n_runs']} corridas fuera; falla si ≥ {ect.FAIL_RUNS})")
     ui.header("3. Árbitro: fórmula analítica con corrección BGK")
     print(f"  precio {A['price']:.4f}, prob. de knock-out {A['ko_prob']:.5f}; una corrida falla si quedan fuera de su IC 99 %")
     print(f"  corridas fuera: {va['n_fail']}/{va['n_runs']}"
@@ -110,12 +110,12 @@ def check(cand: str, m: int, with_speed: bool):
         ms, x = speed([cfg], p)[cfg.name()]
         print(f"  {ms:.2f} ms por corrida  ·  speedup {ui.bold(f'{x:.2f}×')}  (3 rondas, medición rápida)")
     ui.header("Veredicto")
-    print(f"  test clásico {ui.ok(c['passed'])}   KernelCop {ui.ok(v['passed'])}   árbitro {ui.ok(va['passed'])}")
-    return dict(classic=c["passed"], kernelcop=v["passed"], arbiter=va["passed"])
+    print(f"  test clásico {ui.ok(c['passed'])}   GPULint {ui.ok(v['passed'])}   árbitro {ui.ok(va['passed'])}")
+    return dict(classic=c["passed"], gpulint=v["passed"], arbiter=va["passed"])
 
 
 def search(m: int):
-    ui.header("KernelCop search · Monte Carlo: configuraciones de precisión")
+    ui.header("GPULint search · Monte Carlo: configuraciones de precisión")
     p = MCParams()
     A = analytic_bgk(p)
     ref = reference(p)
@@ -128,11 +128,11 @@ def search(m: int):
             best = (n, x)
         rows.append([f"{NAMES[n]} [{n}]", f"{ms:.2f}", f"{x:.2f}×", ui.ok(v["passed"]), ui.ok(va["passed"]),
                      "—" if v["passed"] else ", ".join(INV_NAMES[k] for k in v["reasons"])])
-    ui.table(rows, ["configuración", "ms/corrida", "speedup", "KernelCop", "árbitro BGK", "motivo"])
+    ui.table(rows, ["configuración", "ms/corrida", "speedup", "GPULint", "árbitro BGK", "motivo"])
     ui.header("Recomendación")
     if best:
         print(f"  {ui.bold(ui.green(f'{NAMES[best[0]]} [{best[0]}]'))}: {best[1]:.2f}× "
-              "(la más rápida que pasa KernelCop y el árbitro)")
+              "(la más rápida que pasa GPULint y el árbitro)")
     else:
         print(ui.red("  ninguna configuración pasa los dos chequeos"))
     return best

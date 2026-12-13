@@ -1,4 +1,4 @@
-"""Sección 9: técnicas para que fp16 pase KernelCop y el árbitro (sims/fp16_tricks.py).
+"""Sección 9: técnicas para que fp16 pase GPULint y el árbitro (sims/fp16_tricks.py).
  0. Controles: modo rn bit a bit igual a Triton u16-v16-c32 (200 pasos); SR insesgado (media de 2^20 redondeos);
     error de codificar/decodificar v por modo.
  1. Test clásico: 1 paso vs PyTorch fp32 (allclose 1e-2) en los 3 estados de classic_step1.
@@ -112,8 +112,8 @@ for m in MODES:
         extra = dict(kernelcop=judge(runs, ref), arbiter=judge(runs, arb))
     ect_res[m] = dict(kernelcop5=v, arbiter5=va, extended20=extra)
     f = lambda d: f"{'PASA' if d['passed'] else 'FALLA'} {d['n_fail']}/{d['n_runs']} {d['reasons']}"
-    print(f"ECT {m:10s} KernelCop {f(v)} | árbitro {f(va)} | f_dom={v['mean']['f_dom']:.4f} ps={v['mean']['ps_mean']:.1f}"
-          + (f" || 20 corridas: KernelCop {f(extra['kernelcop'])} ({extra['kernelcop']['groups_failed']}/4 grupos), "
+    print(f"ECT {m:10s} GPULint {f(v)} | árbitro {f(va)} | f_dom={v['mean']['f_dom']:.4f} ps={v['mean']['ps_mean']:.1f}"
+          + (f" || 20 corridas: GPULint {f(extra['kernelcop'])} ({extra['kernelcop']['groups_failed']}/4 grupos), "
              f"árbitro {f(extra['arbiter'])} ({extra['arbiter']['groups_failed']}/4 grupos)" if extra else "")
           + f"  [{time.time() - t0:.0f}s]", flush=True)
 out["ect"] = ect_res

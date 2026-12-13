@@ -102,7 +102,7 @@ def classic(spec_kw: dict, a: float, noise: float) -> dict:
 
 
 def judge(cands: list[dict], ref_data: dict) -> tuple[dict, dict, object, object]:
-    """Veredicto KernelCop (bandas fp32) y árbitro (bandas fp64) para las corridas de un candidato."""
+    """Veredicto GPULint (bandas fp32) y árbitro (bandas fp64) para las corridas de un candidato."""
     ref = copy.copy(ref_data["ref"])
     c1 = [dict(r) for r in cands]
     ect.add_w1(c1 + ref, ref)
@@ -143,7 +143,7 @@ def speed(cfgs: list[PrecisionConfig], rounds: int = 3, N: int = 2048, n_steps: 
 # ----------------------------------------------------------------------------- comandos
 def check(cand: str, a: float, noise: float, m: int, with_speed: bool):
     spec_kw, name = parse(cand)
-    ui.header(f"KernelCop · cardíaco (Aliev–Panfilov) · candidato: {name}")
+    ui.header(f"GPULint · cardíaco (Aliev–Panfilov) · candidato: {name}")
     print(f"  régimen a={a}, ruido {noise:g} en u, N={ect.N_DEMO}, {m} corridas de "
           f"{ect.T_TRANSIENT + ect.T_WINDOW:g} u.t. (transitorio {ect.T_TRANSIENT:g})")
     ref = load_reference(a, noise)
@@ -158,7 +158,7 @@ def check(cand: str, a: float, noise: float, m: int, with_speed: bool):
     if ui._ON:
         print(" " * 60, end="\r")
     v, va, bands, abands = judge(runs, ref)
-    ui.header(f"2. KernelCop: invariantes vs. bandas de {len(ref['ref'])} corridas fp32 ({time.time() - t0:.0f} s)")
+    ui.header(f"2. GPULint: invariantes vs. bandas de {len(ref['ref'])} corridas fp32 ({time.time() - t0:.0f} s)")
     rows = []
     for k in ect.INVARIANTS:
         vals = [r[k] for r in v["runs"]]
@@ -169,13 +169,13 @@ def check(cand: str, a: float, noise: float, m: int, with_speed: bool):
     ui.table(rows, ["invariante", "banda", "corridas", ""])
     print(f"\n  corridas fuera de banda: {v['n_fail']}/{v['n_runs']} (falla si ≥ {ect.FAIL_RUNS})"
           + (f"  ·  motivo: {', '.join(INV_NAMES[k] for k in v['reasons'])}" if v["reasons"] else ""))
-    print(f"  KernelCop: {ui.ok(v['passed'])}")
+    print(f"  GPULint: {ui.ok(v['passed'])}")
     ui.header(f"3. Árbitro fp64 ({len(ref['arb'])} corridas fp64, mismas bandas y regla)")
     print(f"  corridas fuera: {va['n_fail']}/{va['n_runs']}"
           + (f"  ·  motivo: {', '.join(INV_NAMES[k] for k in va['reasons'])}" if va["reasons"] else ""))
     print(f"  Árbitro: {ui.ok(va['passed'])}")
     if v["passed"] != va["passed"]:
-        print(ui.yellow("  ⚠ KernelCop y el árbitro no coinciden en este candidato"))
+        print(ui.yellow("  ⚠ GPULint y el árbitro no coinciden en este candidato"))
     sp = None
     if with_speed and spec_kw["backend"] == "triton":
         ui.header("4. Velocidad a 2048² (contra Triton fp32 fusionado)")
@@ -183,12 +183,12 @@ def check(cand: str, a: float, noise: float, m: int, with_speed: bool):
         us, x = sp[spec_kw["cfg"].name()]
         print(f"  {us:.1f} µs/paso  ·  speedup por tiempo simulado {ui.bold(f'{x:.2f}×')}  (3 rondas, medición rápida)")
     ui.header("Veredicto")
-    print(f"  test clásico {ui.ok(c['passed'])}   KernelCop {ui.ok(v['passed'])}   árbitro {ui.ok(va['passed'])}")
-    return dict(classic=c, kernelcop=v["passed"], arbiter=va["passed"])
+    print(f"  test clásico {ui.ok(c['passed'])}   GPULint {ui.ok(v['passed'])}   árbitro {ui.ok(va['passed'])}")
+    return dict(classic=c, gpulint=v["passed"], arbiter=va["passed"])
 
 
 def search(a: float, noise: float, m: int):
-    ui.header("KernelCop search · cardíaco: configuraciones de precisión con dt×1")
+    ui.header("GPULint search · cardíaco: configuraciones de precisión con dt×1")
     cfgs = [c for c in ALL_CONFIGS if c.dt_mult == 1]
     ref = load_reference(a, noise)
     res = {}
@@ -210,11 +210,11 @@ def search(a: float, noise: float, m: int):
         label = f"{NAMES[n]} [{n}]" if n in NAMES else n
         why = "—" if v["passed"] else ", ".join(INV_NAMES[k] for k in v["reasons"])
         rows.append([label, f"{us:7.1f}", f"{x:.2f}×", ui.ok(v["passed"]), ui.ok(va["passed"]), why])
-    ui.table(rows, ["configuración", "µs/paso", "speedup", "KernelCop", "árbitro fp64", "motivo (KernelCop)"])
+    ui.table(rows, ["configuración", "µs/paso", "speedup", "GPULint", "árbitro fp64", "motivo (GPULint)"])
     ui.header("Recomendación")
     if best:
         print(f"  {ui.bold(ui.green(f'{NAMES.get(best[0], best[0])} [{best[0]}]'))}: {best[1]:.2f}× "
-              "(la más rápida que pasa KernelCop y el árbitro)")
+              "(la más rápida que pasa GPULint y el árbitro)")
     else:
         print(ui.red("  ninguna configuración pasa los dos chequeos"))
     return best

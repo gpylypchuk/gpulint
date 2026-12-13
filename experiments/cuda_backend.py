@@ -95,8 +95,8 @@ for name, lab, kw, seeds in GROUPS:
                agree=(v["passed"] == tv["ect"]["passed"]) and (va["passed"] == tv["arbiter"]["passed"]))
     ect_res.append(row)
     f = lambda ok, n, m: f"{'PASA' if ok else 'FALLA'} {n}/{m}"
-    print(f"ECT {name:16s} CUDA: KernelCop {f(v['passed'], v['n_fail'], v['n_runs'])} {v['reasons']}, árbitro "
-          f"{f(va['passed'], va['n_fail'], va['n_runs'])} | Triton: KernelCop {f(tv['ect']['passed'], tv['ect']['n_fail'], tv['ect']['n_runs'])}"
+    print(f"ECT {name:16s} CUDA: GPULint {f(v['passed'], v['n_fail'], v['n_runs'])} {v['reasons']}, árbitro "
+          f"{f(va['passed'], va['n_fail'], va['n_runs'])} | Triton: GPULint {f(tv['ect']['passed'], tv['ect']['n_fail'], tv['ect']['n_runs'])}"
           f", árbitro {f(tv['arbiter']['passed'], tv['arbiter']['n_fail'], tv['arbiter']['n_runs'])} | coinciden={row['agree']}", flush=True)
 out["ect"] = ect_res
 

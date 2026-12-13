@@ -31,7 +31,7 @@ PANEL_Y = 80
 STRIP_Y = 880
 CMAP = LinearSegmentedColormap.from_list(
     "voltaje", [(0.0, "#e9d7d7"), (0.25, "#e9b3a8"), (0.5, "#d4161c"), (0.75, "#f2641e"), (1.0, "#ffd84a")])
-NOTA = ("Ventrículos idealizados, modelo Aliev–Panfilov. Demo visual; los veredictos cuantitativos de KernelCop "
+NOTA = ("Ventrículos idealizados, modelo Aliev–Panfilov. Demo visual; los veredictos cuantitativos de GPULint "
         "son los del modelo 2D.")
 
 # guion: (inicio_video_s, fin_video_s, t_sim_inicio, t_sim_fin)
@@ -46,7 +46,7 @@ SUBS = [(0.0, 4.0, "Simulamos la actividad eléctrica de los ventrículos del co
         (13.0, 18.0, "Un latido prematuro dispara una arritmia"),
         (18.0, 23.0, "La prueba que se usa hoy compara un solo instante y dice que los dos programas son iguales"),
         (23.0, 35.0, "Pero con el tiempo, el programa con el error se comporta distinto"),
-        (35.0, 40.0, "KernelCop corre la simulación completa y detecta la diferencia")]
+        (35.0, 40.0, "GPULint corre la simulación completa y detecta la diferencia")]
 T_TOTAL = 40.0
 DEG_PER_S = 6.0
 

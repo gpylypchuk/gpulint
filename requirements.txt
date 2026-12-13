@@ -1,5 +1,5 @@
 # Versiones del entorno donde se midieron los resultados (RTX 2060 Super, WSL2, Python 3.12.3).
-# Salen de `pip freeze` del venv de ../kernelcop en la PC con GPU.
+# Salen de `pip freeze` del venv del repo de desarrollo original en la PC con GPU.
 # Turing (sm_75) no tiene soporte en Triton >= 3.3: no actualizar triton ni torch.
 --extra-index-url https://download.pytorch.org/whl/cu124
 

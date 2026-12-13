@@ -1,4 +1,4 @@
-"""Tests extra del backend CUDA. No vienen de ../kernelcop/tests.
+"""Tests extra del backend CUDA. No viene de los tests del repo de desarrollo original.
 
 CPU: las cifras de RESULTS.md sección 8 salen de results/cuda_backend.json.
 CuPy + GPU: el backend CUDA rechaza fp64 (el árbitro usa Triton).

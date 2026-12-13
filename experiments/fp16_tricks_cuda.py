@@ -40,7 +40,7 @@ for m, n in (("rn", 5), ("sr", 20), ("kahan8", 20)):
     v, va = judge(runs, ref), judge(runs, arb)
     ect_res[m] = dict(kernelcop=v, arbiter=va)
     f = lambda d: f"{'PASA' if d['passed'] else 'FALLA'} {d['n_fail']}/{d['n_runs']} ({d['groups_failed']}/{d['n_groups']} grupos) {d['reasons']}"
-    print(f"ECT CUDA {m:7s} KernelCop {f(v)} | árbitro {f(va)} | f_dom={v['mean']['f_dom']:.4f} ps={v['mean']['ps_mean']:.1f} "
+    print(f"ECT CUDA {m:7s} GPULint {f(v)} | árbitro {f(va)} | f_dom={v['mean']['f_dom']:.4f} ps={v['mean']['ps_mean']:.1f} "
           f"[{time.time() - t0:.0f}s]", flush=True)
 out["ect"] = ect_res
 

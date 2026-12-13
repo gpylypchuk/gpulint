@@ -2,7 +2,7 @@
 
 KernelBench's default allclose tolerance is (to my recollection) atol=rtol=1e-2
 for fp32 problems; we use the same default. This test is deliberately the
-*weak* check that KernelCop shows is insufficient (one step cannot see
+*weak* check that GPULint shows is insufficient (one step cannot see
 long-horizon dynamics drift).
 """
 import torch

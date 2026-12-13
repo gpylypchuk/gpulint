@@ -1,11 +1,11 @@
-"""python -m kernelcop check <candidato> | search  [--dominio cardiaco|mc]
+"""python -m gpulint check <candidato> | search  [--dominio cardiaco|mc]
 
 Ejemplos:
-  python -m kernelcop check todo-fp16
-  python -m kernelcop check bug:eps0 --velocidad
-  python -m kernelcop check camino-fp16 --dominio mc
-  python -m kernelcop search
-  python -m kernelcop search --dominio mc
+  python -m gpulint check todo-fp16
+  python -m gpulint check bug:eps0 --velocidad
+  python -m gpulint check camino-fp16 --dominio mc
+  python -m gpulint search
+  python -m gpulint search --dominio mc
 Usa la GPU: correr de a un trabajo por vez (por ejemplo, con flock /tmp/gpu.lock).
 """
 import argparse
@@ -17,7 +17,7 @@ warnings.filterwarnings("ignore")
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m kernelcop", description="KernelCop: control antidoping de kernels de simulación",
+    ap = argparse.ArgumentParser(prog="python -m gpulint", description="GPULint: control antidoping de kernels de simulación",
                                  formatter_class=argparse.RawDescriptionHelpFormatter, epilog=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name, hlp in (("check", "corre el ECT sobre un candidato y muestra el veredicto por invariante"),
@@ -42,7 +42,7 @@ def main(argv=None):
         r = (cardiac.check(args.candidato, args.a, args.ruido, args.corridas, args.velocidad) if args.cmd == "check"
              else cardiac.search(args.a, args.ruido, args.corridas))
     if args.cmd == "check":
-        return 0 if (r["kernelcop"] and r["arbiter"]) else 1
+        return 0 if (r["gpulint"] and r["arbiter"]) else 1
     return 0 if r else 1
 
 

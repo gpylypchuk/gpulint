@@ -1,7 +1,7 @@
 """Regresión del arreglo de GraphRunner (RESULTS.md, "Verificación del bug de GraphRunner").
 
 GraphRunner tiene que guardar la función capturada: si no, el estado que ella cierra (los buffers) puede liberarse
-mientras el grafo sigue escribiendo ahí. No viene de ../kernelcop/tests.
+mientras el grafo sigue escribiendo ahí. No viene de los tests del repo de desarrollo original.
 """
 import gc
 import weakref

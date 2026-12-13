@@ -1,4 +1,4 @@
-"""Tests del ECT (ect.py). No vienen de ../kernelcop/tests: el original no tenía tests directos de este módulo.
+"""Tests del ECT (ect.py). No viene de los tests del repo de desarrollo original: el original no tenía tests directos de este módulo.
 
 Los de CPU cubren bandas, veredicto 2 de 5, holdout por grupos, W1 leave-one-out y el bug plantado. El de GPU hace
 corridas reales con el protocolo completo en tiempo simulado, sobre una grilla chica.

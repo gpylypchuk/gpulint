@@ -1,6 +1,6 @@
 """Tests que corren sin GPU: import opcional de Triton y partes de la simulación que no usan kernels.
 
-No vienen de ../kernelcop/tests: cubren lo que se agregó para poder importar el proyecto en una máquina sin Triton.
+No viene de los tests del repo de desarrollo original: cubren lo que se agregó para poder importar el proyecto en una máquina sin Triton.
 """
 import pytest
 import torch

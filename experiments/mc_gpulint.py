@@ -1,4 +1,4 @@
-"""Sección 7: KernelCop sobre el Monte Carlo de la opción barrera down-and-out (SPEC 4).
+"""Sección 7: GPULint sobre el Monte Carlo de la opción barrera down-and-out (SPEC 4).
  - Test clásico: 1 paso del camino (2^20 caminos, x ~ ln S0 + 0.05 N(0,1)), allclose rtol=atol=1e-2 contra PyTorch fp32.
  - ECT: 30 corridas fp32 de referencia (semillas 0-29), bandas de ect.make_bands sobre (precio, prob. de knock-out),
    regla 2 de 5. Holdout fp32: semillas 100-119 (4 grupos de 5). Candidatos: semillas 400-404 (bug: 500-504).
@@ -7,7 +7,7 @@
  - Control del árbitro: Monte Carlo fp64 en PyTorch (2^24 caminos, otro generador) para ver cuánto se aleja BGK.
  - Benchmark: eventos CUDA, warmup, mediana de 30 por ronda, 7 rondas intercaladas en orden aleatorio, validación
    (finito y |precio - BGK| < 0.5) en una corrida nueva por candidato.
-Salida: results/mc.json. Uso: flock /tmp/gpu.lock .venv/bin/python -m experiments.mc_kernelcop"""
+Salida: results/mc.json. Uso: flock /tmp/gpu.lock .venv/bin/python -m experiments.mc_gpulint"""
 import json, math, random, statistics, time
 import torch
 import ect

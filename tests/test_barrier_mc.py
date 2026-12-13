@@ -1,4 +1,4 @@
-"""Tests del Monte Carlo de la opción barrera. No vienen de ../kernelcop/tests (los analíticos del original están en
+"""Tests del Monte Carlo de la opción barrera. No viene de los tests del repo de desarrollo original (los analíticos del original están en
 tests/test_cli_mc.py, que llega con el CLI).
 
 CPU: árbitro BGK con los valores de RESULTS.md sección 7, configuraciones, bug de Itô y trazabilidad de results/mc.json.

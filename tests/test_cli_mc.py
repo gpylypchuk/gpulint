@@ -1,6 +1,6 @@
 import math
 import pytest
-from kernelcop import cardiac, mc, ui
+from gpulint import cardiac, mc, ui
 from sims.barrier_mc import MCParams, analytic_bgk, bs_call, down_and_out_call, hit_probability
 
 
