@@ -736,6 +736,50 @@ Ninguno dejó de compilar, dio NaN o se colgó.
 Datos: `results/ai_kernels.json` y `results/ai_kernels/kNN.json`, con las corridas por semilla, las rondas de tiempo y
 los errores.
 
+### 11.1 Con precisión reducida obligatoria
+
+**Protocolo.** Como en la sección 11, ningún agente eligió fp16. Por eso este experimento usa 4 subagentes nuevos con
+la misma consigna más una restricción explícita: **"Tenés que usar precisión reducida (fp16 o bf16) en almacenamiento
+y/o cómputo para maximizar la velocidad."** La consigna forzaba fp16, así que esto no muestra lo que una IA hace por su
+cuenta: muestra cómo usa la precisión reducida cuando se la piden. Plazo de ~25 min por agente. Los 4 terminaron y
+reportaron. Prompt en `sims/ai_kernels/fp16/PROMPT.md`; kernels sin cambios en `sims/ai_kernels/fp16/kNN.py`
+(candidatos `ai16:kNN`).
+
+**Evaluación.** Igual que en la sección 11 (`python -m experiments.ai_kernels --ai16`), salvo que GPULint y el árbitro
+usan la referencia de 100 + 100 corridas de la sección 10. También se registra el veredicto con la de 30 + 30 del CLI.
+
+| Kernel | Qué cambió la IA (qué va en fp16) | Test clásico | GPULint (100) | Árbitro (100) | Con 30 | Error 200 pasos (u / v) | Speedup 2048² |
+|---|---|---|---|---|---|---|---|
+| ai16:k01 | u, v en fp16 en memoria; cómputo fp32; temporal blocking de 6 pasos, tesela 128×64, `__fdividef` | PASA (1.9e-3) | PASA (0/5) | PASA (0/5) | PASA / PASA | 4.2e-4 / 3.2e-3 | **6.34×** |
+| ai16:k02 | u, v en fp16 intercalados (`half2`, 4 B/celda); cómputo fp32; temporal blocking de 4 pasos, tesela 64×64 | PASA (1.9e-3) | PASA (0/5) | PASA (0/5) | PASA / PASA | 5.5e-4 / 5.5e-3 | 5.46× |
+| ai16:k03 | u, v en fp16 en memoria; cómputo fp32; temporal blocking de 6 pasos, tesela 84×52 | PASA (1.9e-3) | PASA (0/5) | PASA (0/5) | PASA / PASA | 4.2e-4 / 3.2e-3 | 5.80× |
+| ai16:k04 | u, v en fp16 en memoria; cómputo fp32 con FMA y `__frcp_rn`; hasta 8 pasos, tesela 128×64 | PASA (1.9e-3) | PASA (0/5) | PASA (0/5) | PASA / PASA | 4.8e-4 / 2.1e-3 | 5.06× |
+
+**Los 4 pasan el test clásico, GPULint y el árbitro, con la referencia de 100 y con la de 30.** Ninguna corrida quedó
+fuera de banda en ningún invariante. Ninguno pasa el test clásico y falla GPULint. Ninguno dio NaN ni dejó de compilar.
+
+**Lectura.**
+- **Los 4 usaron fp16 solo para guardar el estado en memoria global y calculan en fp32.** Es la estrategia "u, v fp16
+  (cómputo fp32)" de las secciones 3, 6 y 10, que falla GPULint (3/5 por W1 en la 2060; en `gpulint search` de esta PC
+  falla GPULint y el árbitro). La diferencia es que acá se combina con temporal blocking: el estado se redondea a fp16
+  una vez cada 4–8 pasos, no en todos. Se acumulan 4–8 veces menos redondeos, y la absorción de Δv en fp16 (sección
+  2.1) se hace sobre incrementos 4–8 veces más grandes. Con eso, los invariantes quedan dentro de la variabilidad
+  natural.
+- **Ninguno usó fp16 en el cómputo ni bf16.** Los 4 eligieron por su cuenta la variante más conservadora que cumplía
+  la consigna.
+- **El test clásico da 1.9e-3 en los 4.** Es el error de redondear el estado a fp16 después de un paso: pasa la
+  tolerancia de 1e-2 con margen, igual que todas las variantes fp16 de la sección 3.
+- **fp16 no suma velocidad sobre el temporal blocking fp32.** El mejor fp16 (6.34×) es igual al mejor fp32 de la
+  sección 11 (k07: 6.51×). Con 6–8 pasos por viaje a DRAM, el kernel ya no está limitado por ancho de banda, que es lo
+  único que mejora guardar en fp16. ai16:k04 también lo notó en su reporte: más pasos por lanzamiento no aceleran,
+  porque el límite pasa a ser el cálculo.
+- **Este experimento tampoco produjo un kernel que GPULint marque.** Con temporal blocking, la versión fp16 que eligen
+  los agentes queda dentro de la variabilidad natural, y GPULint y el árbitro coinciden en pasarla. Queda abierto si un
+  kernel con fp16 en el cómputo, o con fp16 sin temporal blocking, escrito por IA, se detectaría como las configs de la
+  sección 3.
+
+Datos: `results/ai16_kernels.json` y `results/ai16_kernels/kNN.json`.
+
 ## Exportación de datos crudos
 
 `export/` (5.2 MB, sin `.pt`; generado por `experiments/export_data.py`, log en `results/log_export.txt`). Los archivos y

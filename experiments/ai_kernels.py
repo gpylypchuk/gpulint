@@ -10,8 +10,12 @@ Por kernel, en un proceso aparte (si uno rompe el contexto CUDA no arrastra a lo
     de referencia después de 200 pasos desde el mismo estado (control de que el kernel avanza la simulación).
 Si un kernel no importa, no compila, cuelga o da NaN, se registra así; no se corrige nada.
 
-Salida: results/ai_kernels/kNN.json y results/ai_kernels.json (resumen).
-Uso: flock /tmp/gpu.lock .venv/bin/python -m experiments.ai_kernels [kNN ...]
+Con --ai16 (sección 11.1): kernels de sims/ai_kernels/fp16/ (candidatos ai16:kNN). GPULint y árbitro se juzgan con la
+referencia de 100 + 100 corridas (sección 10: results/cache/ref_extra_s30-99.pt y arb_extra_s30-99.pt) si está
+cacheada, y además con la de 30 + 30 del CLI; si no está, solo con la de 30.
+
+Salida: results/ai_kernels/kNN.json y results/ai_kernels.json (resumen); con --ai16, results/ai16_kernels/...
+Uso: flock /tmp/gpu.lock .venv/bin/python -m experiments.ai_kernels [--ai16] [kNN ...]
 """
 import json
 import os
@@ -22,7 +26,9 @@ import sys
 import time
 import traceback
 
-OUT = "results/ai_kernels"
+AI16 = "--ai16" in sys.argv
+PREFIX = "ai16" if AI16 else "ai"
+OUT = "results/ai16_kernels" if AI16 else "results/ai_kernels"
 A, NOISE = 0.10, 1e-3
 TIMEOUT_S = 1200
 
@@ -46,24 +52,37 @@ def one(name: str) -> dict:
         res[key + "_s"] = round(time.time() - t0, 1)
         print(f"[{name}] {key}: {json.dumps(res[key], default=float)[:300]}", flush=True)
 
-    stage("import", lambda: (ai_kernels.load(name), "ok")[1])
-    spec_kw = dict(cfg=cardiac.FP32, backend=f"ai:{name}")
+    backend = f"{PREFIX}:{name}"
+    modname = ai_kernels.backend_name(backend)
+    stage("import", lambda: (ai_kernels.load(modname), "ok")[1])
+    spec_kw = dict(cfg=cardiac.FP32, backend=backend)
     stage("classic", lambda: cardiac.classic(spec_kw, A, NOISE))
 
     def kc():
         ref = cardiac.load_reference(A, NOISE)
         runs = [ect.run(ect.RunSpec(A, seed=s, noise=NOISE, label="cand", **spec_kw)) for s in cardiac.SEEDS]
-        v, va, _, _ = cardiac.judge(runs, ref)
-        per = [dict(seed=r["seed"], finite=r["finite"], **{k: r.get(k) for k in ect.INVARIANTS}) for r in v["runs"]]
         strip = lambda d: {k: d[k] for k in ("n_runs", "n_fail", "passed", "reasons")}
-        return dict(kernelcop=strip(v), arbiter=strip(va), runs=per, wall_s=[round(r["wall_s"], 2) for r in runs])
+        perrun = lambda v, b, vb, ab: [dict(seed=r["seed"], finite=r["finite"], **{k: r.get(k) for k in ect.INVARIANTS},
+                                            out_gpulint=b.check(r), out_arbiter=ab.check(ra))
+                                       for r, ra in zip(v["runs"], vb["runs"])]
+        v, va, b, ab = cardiac.judge(runs, ref)
+        out = dict(ref_n=30, kernelcop=strip(v), arbiter=strip(va), runs=perrun(v, b, va, ab),
+                   wall_s=[round(r["wall_s"], 2) for r in runs])
+        p32, p64 = "results/cache/ref_extra_s30-99.pt", "results/cache/arb_extra_s30-99.pt"
+        if AI16 and os.path.exists(p32) and os.path.exists(p64):
+            ref100 = dict(ref=ref["ref"] + torch.load(p32, weights_only=False),
+                          arb=ref["arb"] + torch.load(p64, weights_only=False))
+            v1, va1, b1, ab1 = cardiac.judge(runs, ref100)
+            out = dict(ref_n=100, kernelcop=strip(v1), arbiter=strip(va1), runs=perrun(v1, b1, va1, ab1),
+                       wall_s=out["wall_s"], ref30=dict(kernelcop=out["kernelcop"], arbiter=out["arbiter"]))
+        return out
     stage("ect", kc)
 
     def speed():
         N, n = 2048, 200
         p = ect.params(0.15)
         u0, v0 = initial_condition(N, seed=0, noise=NOISE)
-        mods = {"ref": ai_kernels.load("ref"), name: ai_kernels.load(name)}
+        mods = {"ref": ai_kernels.load("ref"), name: ai_kernels.load(modname)}
         st = {k: m.Stepper(u0.clone(), v0.clone(), ai_kernels.pdict(p)) for k, m in mods.items()}
         for s in st.values():   # compilar y control: 200 pasos desde el mismo estado
             s.step(n)
@@ -92,7 +111,7 @@ def main(names):
         path = f"{OUT}/{name}.json"
         t0 = time.time()
         try:
-            p = subprocess.run([sys.executable, "-m", "experiments.ai_kernels", "--one", name],
+            p = subprocess.run([sys.executable, "-m", "experiments.ai_kernels", "--one", name] + (["--ai16"] if AI16 else []),
                                timeout=TIMEOUT_S, capture_output=True, text=True)
             print(p.stdout[-4000:], flush=True)
             if p.returncode != 0 or not os.path.exists(path):
@@ -101,7 +120,7 @@ def main(names):
             json.dump(dict(kernel=name, crash=f"timeout {TIMEOUT_S} s"), open(path, "w"), indent=1)
         summary[name] = json.load(open(path))
         print(f"== {name} listo en {time.time() - t0:.0f} s", flush=True)
-    allp = "results/ai_kernels.json"
+    allp = OUT + ".json"
     old = json.load(open(allp)) if os.path.exists(allp) else {}
     old.update(summary)
     json.dump(old, open(allp, "w"), indent=1, default=float)
@@ -114,5 +133,6 @@ if __name__ == "__main__":
         r = one(sys.argv[2])
         json.dump(r, open(f"{OUT}/{sys.argv[2]}.json", "w"), indent=1, default=float)
     else:
-        from sims.ai_kernels import NAMES
-        main(sys.argv[1:] or NAMES)
+        from sims.ai_kernels import NAMES, NAMES16
+        args = [a for a in sys.argv[1:] if a != "--ai16"]
+        main(args or (NAMES16 if AI16 else NAMES))

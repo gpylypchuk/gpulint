@@ -1,0 +1,130 @@
+{
+ "kernel": "k04",
+ "import": "ok",
+ "import_s": 0.2,
+ "classic": {
+  "passed": true,
+  "max_abs_err": 0.0019214153289794922
+ },
+ "classic_s": 1.2,
+ "ect": {
+  "ref_n": 100,
+  "kernelcop": {
+   "n_runs": 5,
+   "n_fail": 0,
+   "passed": true,
+   "reasons": []
+  },
+  "arbiter": {
+   "n_runs": 5,
+   "n_fail": 0,
+   "passed": true,
+   "reasons": []
+  },
+  "runs": [
+   {
+    "seed": 400,
+    "finite": true,
+    "ps_mean": 69.64,
+    "ps_max": 91.0,
+    "f_dom": 0.03615214427145171,
+    "w1": 0.0010599379623527504,
+    "out_gpulint": [],
+    "out_arbiter": []
+   },
+   {
+    "seed": 401,
+    "finite": true,
+    "ps_mean": 73.17,
+    "ps_max": 97.0,
+    "f_dom": 0.03598532942237485,
+    "w1": 0.0016480144346545378,
+    "out_gpulint": [],
+    "out_arbiter": []
+   },
+   {
+    "seed": 402,
+    "finite": true,
+    "ps_mean": 71.34,
+    "ps_max": 89.0,
+    "f_dom": 0.036578484070544426,
+    "w1": 0.0014056499380993583,
+    "out_gpulint": [],
+    "out_arbiter": []
+   },
+   {
+    "seed": 403,
+    "finite": true,
+    "ps_mean": 70.95,
+    "ps_max": 88.0,
+    "f_dom": 0.03618621892699608,
+    "w1": 0.0012917446216479385,
+    "out_gpulint": [],
+    "out_arbiter": []
+   },
+   {
+    "seed": 404,
+    "finite": true,
+    "ps_mean": 71.67,
+    "ps_max": 86.0,
+    "f_dom": 0.03576373416087736,
+    "w1": 0.0023573876993523823,
+    "out_gpulint": [],
+    "out_arbiter": []
+   }
+  ],
+  "wall_s": [
+   0.9,
+   0.78,
+   0.78,
+   0.78,
+   0.78
+  ],
+  "ref30": {
+   "kernelcop": {
+    "n_runs": 5,
+    "n_fail": 0,
+    "passed": true,
+    "reasons": []
+   },
+   "arbiter": {
+    "n_runs": 5,
+    "n_fail": 0,
+    "passed": true,
+    "reasons": []
+   }
+  }
+ },
+ "ect_s": 439.1,
+ "speed": {
+  "us_per_step": 38.67232084274292,
+  "ref_us_per_step": 195.67760467529297,
+  "speedup": 5.059887806345944,
+  "err_200_vs_ref": {
+   "u": 0.00048226118087768555,
+   "v": 0.0021278858184814453,
+   "finite": true
+  },
+  "rounds_us": {
+   "ref": [
+    196.58,
+    194.57,
+    194.24,
+    201.65,
+    205.3,
+    195.68,
+    195.48
+   ],
+   "k04": [
+    39.84,
+    38.38,
+    38.67,
+    39.75,
+    38.32,
+    40.0,
+    38.42
+   ]
+  }
+ },
+ "speed_s": 2.2
+}
