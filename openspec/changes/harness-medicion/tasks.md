@@ -8,7 +8,7 @@
 
 ## 2. Verificación en la GPU
 
-- [ ] 2.1 Correr `python -m pytest -q` en la PC (`~/kernelcop/.venv`, `flock /tmp/gpu.lock`) y verificar que pasan todos los tests
+- [x] 2.1 Correr `python -m pytest -q` en la PC (`~/kernelcop/.venv`, `flock /tmp/gpu.lock`) y verificar que pasan todos los tests
 
 ## Workflow follow-up
 
