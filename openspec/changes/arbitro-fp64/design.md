@@ -22,6 +22,13 @@ del árbitro leen y escriben `.pt` en `results/`, que no se versionan.
   junto al script que lo produce. Se copian byte a byte.
 - **Oráculo fp64 en el test:** `torch_step` convierte a fp32, así que no sirve para fp64. El test evalúa la misma
   ecuación en fp64 con padding replicado (copia literal de las fórmulas de `torch_step`, sin `.float()`).
+- **El árbitro usa parámetros redondeados a fp32 (hallazgo de la migración).** `triton_step` pasa los escalares como
+  `float(...)`, que Triton recibe como fp32, y el kernel los convierte a fp64 con `.to(CT)`. Por eso el árbitro hace la
+  aritmética en fp64 pero con a = 0.10000000149…, dt = 0.0199999995…, ε0 = 0.0099999998…, etc. Medido en la PC: contra
+  el oráculo con parámetros exactos la diferencia por paso es 6.4e-9 en u; con parámetros redondeados a fp32, 1.1e-16.
+  No se cambia el código (los resultados medidos dependen de él): el árbitro y la referencia fp32 comparten
+  exactamente el mismo modelo y difieren solo en la aritmética. El oráculo del test usa los parámetros redondeados, y
+  el README lo declara como limitación.
 - **Test de trazabilidad** (CPU): lee `results/arbiter.json` y verifica las cifras de RESULTS.md sección 5
   (68.96 ± 5.55, f_dom 0.03549 ± 0.00089) y los veredictos de a=0.10 (pasan PyTorch fp32, u fp16 + v fp32 y dt×2;
   fallan v fp16, todo fp16 y el bug).

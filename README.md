@@ -37,6 +37,15 @@ python3.12 -m venv .venv
 .venv/bin/python -m pytest -q     # los tests que necesitan GPU se saltean
 ```
 
+## Limitaciones
+
+(Sección en construcción; se completa al final de la migración.)
+
+- **El árbitro fp64 usa parámetros redondeados a fp32.** El kernel recibe dt, a, ε0, μ1, μ2, etc. como escalares fp32
+  y los convierte a fp64 adentro. La aritmética del árbitro es fp64, pero el modelo que integra es el mismo que el de
+  la referencia fp32 (por ejemplo, a = 0.10000000149… en vez de 0.1). Mide el efecto de la precisión aritmética, no el
+  del redondeo de los parámetros. Por paso, la diferencia con el modelo de parámetros exactos es del orden de 1e-9.
+
 ## Estructura
 
 ```

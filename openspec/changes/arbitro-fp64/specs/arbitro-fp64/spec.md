@@ -13,7 +13,17 @@ en fp64; el modo fp64 MUST tener prioridad sobre la elección de cómputo fp32/f
 
 #### Scenario: Un paso fp64
 - **WHEN** se da un paso con la configuración fp64 sobre campos fp64
-- **THEN** u y v quedan en fp64 y coinciden con la ecuación evaluada en fp64 hasta 1e-12
+- **THEN** u y v quedan en fp64 y coinciden hasta 1e-12 con la ecuación evaluada en fp64 con los parámetros redondeados
+  a fp32
+
+### Requirement: Parámetros del árbitro redondeados a fp32
+Los parámetros escalares (dt, D/h², k, a, b, ε0, μ1, μ2) MUST llegar al kernel como valores fp32 y convertirse al tipo
+de cómputo dentro del kernel, también en el árbitro: su aritmética es fp64, pero usa los mismos parámetros que la
+referencia fp32, no los valores decimales exactos.
+
+#### Scenario: Diferencia con los parámetros exactos
+- **WHEN** se compara un paso del árbitro con la ecuación en fp64 usando los parámetros decimales exactos
+- **THEN** la diferencia es mayor que 1e-12 y menor que 1e-7 (del orden del redondeo de los parámetros)
 
 #### Scenario: Prioridad del modo fp64
 - **WHEN** una configuración pide cómputo fp64 y cómputo fp16 a la vez
