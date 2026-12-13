@@ -11,7 +11,7 @@
 
 ## 3. Verificación en la GPU
 
-- [ ] 3.1 Clonar el repo en `/home/suipaya/wetboys` en la PC, correr `python -m pytest -q` con `~/kernelcop/.venv` bajo `flock /tmp/gpu.lock`, y verificar que pasan todos los tests
+- [x] 3.1 Clonar el repo en `/home/suipaya/wetboys` en la PC, correr `python -m pytest -q` con `~/kernelcop/.venv` bajo `flock /tmp/gpu.lock`, y verificar que pasan todos los tests
 
 ## Workflow follow-up
 
