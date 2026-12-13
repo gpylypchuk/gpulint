@@ -16,7 +16,7 @@
 
 ## 4. README inicial
 
-- [ ] 4.1 Escribir `README.md` inicial (qué es KernelCop, estado de la migración, instalación en PC y Mac) y verificar que los comandos de instalación documentados son los que se usaron en 2.2
+- [x] 4.1 Escribir `README.md` inicial (qué es KernelCop, estado de la migración, instalación en PC y Mac) y verificar que los comandos de instalación documentados son los que se usaron en 2.2
 
 ## Workflow follow-up
 
