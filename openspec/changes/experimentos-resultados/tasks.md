@@ -10,7 +10,7 @@
 
 ## 2. Trazabilidad
 
-- [ ] 2.1 Escribir `tests/test_resultados_exportados.py` y verificar que pasa en la Mac junto con la suite completa
+- [x] 2.1 Escribir `tests/test_resultados_exportados.py` y verificar que pasa en la Mac junto con la suite completa
 
 ## Workflow follow-up
 
