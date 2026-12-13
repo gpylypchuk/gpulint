@@ -69,6 +69,8 @@ secciones exploratorias del final dicen en qué máquina se midieron.
 
 ## Cómo correrlo
 
+Prueba rápida: `git clone https://github.com/gpylypchuk/wetboys && cd wetboys && bash demo.sh` (con GPU NVIDIA; `--rapido` saltea el corazón)
+
 **Requisitos.** GPU NVIDIA con Linux o WSL2 y Python 3.12. Los resultados se midieron con torch 2.6.0+cu124,
 Triton 3.2.0 y CuPy 14.2.0 (`cupy-cuda12x`, compila con NVRTC: no hace falta `nvcc`). Turing (sm_75) no tiene soporte
 en Triton 3.3 o posterior, así que esas versiones están fijadas en `requirements.txt`. Sin GPU NVIDIA (por ejemplo,
