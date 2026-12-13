@@ -5,3 +5,5 @@ __pycache__/
 results/*.pt
 results/cache/
 .DS_Store
+export_video/
+export_video.zip
