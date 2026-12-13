@@ -12,7 +12,7 @@
 ## 3. Estructura de carpetas
 
 - [x] 3.1 Crear `sims/__init__.py` y `harness/__init__.py` (vacíos, como en el original), `conftest.py` en la raíz y `.gitkeep` en `tests/`, `experiments/`, `results/`, `figures/`, `export/`; verificar que `python -c "import sims, harness"` funciona desde la raíz
-- [ ] 3.2 Copiar `../kernelcop/test_triton.py` como `check_triton.py` y verificar que `python -m pytest -q` en la Mac no lo recolecta
+- [x] 3.2 Copiar `../kernelcop/test_triton.py` como `check_triton.py` y verificar que `python -m pytest -q` en la Mac no lo recolecta
 
 ## 4. README inicial
 
