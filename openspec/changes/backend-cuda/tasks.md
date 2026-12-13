@@ -9,7 +9,7 @@
 
 ## 2. Verificación en la GPU
 
-- [ ] 2.1 Correr `python -m pytest -q` en la PC y verificar que pasan todos los tests (incluidos los 37 del backend CUDA)
+- [x] 2.1 Correr `python -m pytest -q` en la PC y verificar que pasan todos los tests (incluidos los 37 del backend CUDA)
 
 ## Workflow follow-up
 
