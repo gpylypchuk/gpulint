@@ -7,7 +7,7 @@
 
 ## 2. Integración
 
-- [ ] 2.1 Correr la suite completa en la Mac y verificar que no hay fallas ni errores de recolección
+- [x] 2.1 Correr la suite completa en la Mac y verificar que no hay fallas ni errores de recolección
 
 ## Workflow follow-up
 
