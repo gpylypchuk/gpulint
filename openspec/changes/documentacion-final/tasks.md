@@ -7,7 +7,7 @@
 ## 2. Cierre
 
 - [x] 2.1 Verificar que `documentacion-final` es el único cambio activo (los bloques a–k están archivados) y que `openspec validate --all --strict` pasa
-- [ ] 2.2 Correr la suite completa en la Mac y en la PC y verificar que pasa
+- [x] 2.2 Correr la suite completa en la Mac y en la PC y verificar que pasa
 
 ## Workflow follow-up
 
