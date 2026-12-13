@@ -1,0 +1,19 @@
+BGK: {'price': 9.52721999736006, 'ko_prob': 0.6244763581103732, 'H_adj': 89.17801875887547, 'price_continuous': 9.111220617424593}
+clásico fp32 {'passed': True, 'max_abs_err': 4.76837158203125e-07, 'note': ''}
+clásico path16-acc32 {'passed': True, 'max_abs_err': 0.0039033889770507812, 'note': ''}
+clásico path32-acc16 {'passed': True, 'max_abs_err': 4.76837158203125e-07, 'note': 'el acumulador no interviene en un paso del camino'}
+clásico path16-acc16 {'passed': True, 'max_abs_err': 0.0039033889770507812, 'note': 'el acumulador no interviene en un paso del camino'}
+clásico bug:ito {'passed': True, 'max_abs_err': 0.00012445449829101562, 'note': ''}
+corridas: 1.7s
+fp32 (holdout)   precio=9.5145 ko=0.62493 | ECT PASA 0/20 [] | árbitro PASA 1/20 ['price']
+path16-acc32     precio=9.6416 ko=0.61917 | ECT FALLA 5/5 ['ko_prob', 'price'] | árbitro FALLA 5/5 ['ko_prob', 'price']
+path32-acc16     precio=9.5226 ko=0.62464 | ECT PASA 0/5 [] | árbitro PASA 0/5 []
+path16-acc16     precio=9.6419 ko=0.61917 | ECT FALLA 5/5 ['ko_prob', 'price'] | árbitro FALLA 5/5 ['ko_prob', 'price']
+bug:ito          precio=11.2652 ko=0.58723 | ECT FALLA 5/5 ['ko_prob', 'price'] | árbitro FALLA 5/5 ['ko_prob', 'price']
+ref vs árbitro: {'n_runs': 30, 'n_fail': 0, 'groups_failed': 0, 'n_groups': 6, 'passed': True, 'reasons': []}
+control fp64: {'n_paths': 16777216, 'price': 9.532892449185201, 'price_ci99': 0.011344725376491784, 'ko_prob': 0.624517023563385, 'ko_ci99': 0.0003045461946110763}
+bench fp32           6.361 ms [6.357-7.076] x1.000 valid=True (precio 9.511)
+bench path16-acc32   6.621 ms [6.618-7.311] x0.961 valid=True (precio 9.641)
+bench path32-acc16   6.669 ms [6.586-7.534] x0.954 valid=True (precio 9.532)
+bench path16-acc16   6.765 ms [6.711-7.735] x0.940 valid=True (precio 9.644)
+bench bug:ito        6.399 ms [6.359-6.905] x0.994 valid=False (precio 11.224)
