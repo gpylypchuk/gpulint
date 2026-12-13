@@ -82,6 +82,9 @@ def run(spec: RunSpec, N: int = N_DEMO, keep_final: bool = False) -> dict:
         assert spec.cfg.dt_mult == 1
         kind, mode = spec.backend.split(":", 1)
         sim = TrickSim(u0, v0, p, mode, chunk=10, backend="cuda" if kind == "cudatrick" else "triton")
+    elif spec.backend.startswith("ai:"):   # sección 11: kernel escrito por IA (sims/ai_kernels)
+        from sims.ai_kernels import AISim
+        sim = AISim(spec.backend.split(":", 1)[1], u0, v0, p)
     else:
         sim = Sim(u0, v0, p, spec.cfg, block=spec.block, backend=spec.backend, chunk=10, num_warps=spec.num_warps,
                   cuda_variant=spec.cuda_variant, cuda_block=spec.cuda_block)

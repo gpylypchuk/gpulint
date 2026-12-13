@@ -597,6 +597,145 @@ documentada. Por eso cada speedup se calcula contra la base de su propia corrida
   en 91 % del piso por la conversión y el clamp del residuo.
 - kahan16 en Triton es correcto pero lento: mueve 12 B/celda como u fp16 + v fp32 y no aporta velocidad.
 
+## 10. Reproducibilidad en RTX 5060 y tamaño de la referencia
+
+**Entorno.** RTX 5060 (Blackwell, sm_120, 8 GB, ~448 GB/s), WSL2, Python 3.12, torch 2.15.0 (CUDA 13.2), Triton 3.9.0
+con `TRITON_DEFAULT_FP_FUSION=1`. Las versiones fijadas de `requirements.txt` no soportan sm_120. Las semillas son las
+mismas que en la 2060, pero las trayectorias no: el régimen a = 0.10 es caótico y cualquier diferencia de redondeo da
+otra trayectoria. Régimen a = 0.10, ruido 1e-3, CLI con su default de 30 + 30 corridas de referencia.
+
+**Lo que se reproduce.** La suite de tests da 120 pasan, 1 falla y 1 se saltea. La que falla es
+`test_toy_fp32_vs_fp16_speedup`: el rango 1.6–2.3× está calibrado para la 2060 y acá da 3.41×. `check bug:eps0` falla
+GPULint (5/5, los 4 invariantes) y el árbitro (5/5), y pasa el test clásico (3.6e-4). `check fp32` pasa todo (0/5,
+0/5). `search` recomienda fp32: todo fp16 y v fp16 fallan GPULint y el árbitro, como en la 2060.
+
+**Lo que no se reproduce con 30 corridas.** u fp16 + v fp32 pasa GPULint (1/5, W1) y **falla el árbitro (2/5, W1
+de u)**. En la 2060 pasaba los dos (sección 6: 1/5 y 0/5).
+
+**Bandas con 30 corridas, RTX 5060 contra RTX 2060** (`export/ect_bands.csv`):
+
+| Banda | Invariante | 5060: [lo, hi] | 5060: media / σ | 2060: [lo, hi] | 2060: media / σ |
+|---|---|---|---|---|---|
+| fp32 | ps_mean | [54.7, 87.2] | 70.97 / 5.42 | [55.9, 83.7] | 69.76 / 4.63 |
+| fp32 | ps_max | [68.4, 109.9] | 89.17 / 6.92 | [66.9, 112.1] | 89.03 / 7.39 |
+| fp32 | **f_dom** | **[0.0344, 0.0376]** | 0.03600 / **0.00053** | **[0.0280, 0.0414]** | 0.03553 / **0.00195** |
+| fp32 | w1 | [−0.0018, 0.0069] | 0.00254 / 0.00144 | [−0.0006, 0.0062] | 0.00279 / 0.00114 |
+| fp64 | ps_mean | [58.9, 82.5] | 70.69 / 3.93 | [55.4, 86.0] | 70.67 / 5.11 |
+| fp64 | ps_max | [71.2, 106.2] | 88.70 / 5.83 | [70.4, 110.3] | 90.37 / 6.66 |
+| fp64 | f_dom | [0.0296, 0.0401] | 0.03570 / 0.00146 | [0.0304, 0.0396] | 0.03545 / 0.00140 |
+| fp64 | **w1** | **[−0.0004, 0.0053]** | 0.00248 / **0.00095** | **[−0.0020, 0.0077]** | 0.00283 / **0.00162** |
+
+Las medias coinciden. Lo que cambia es el ancho: la σ de f_dom fp32 es 3.7× más chica en la 5060 y la de W1 fp64,
+1.7× más chica. La banda W1 fp64 angosta es la que hace fallar a u fp16 en el árbitro: sus dos corridas fuera tienen
+W1 = 0.0057 y 0.0071. En la 2060, una sola corrida fp64 con W1 = 0.0067 subía σ a 0.0016 y estiraba la banda.
+
+**Corridas con f_dom baja.** La distribución de f_dom tiene un grupo principal en 0.034–0.037 y corridas raras muy por
+debajo (0.024–0.033):
+
+| Pool | f_dom < 0.033 |
+|---|---|
+| 5060 fp32, 30 corridas | 0 / 30 (mínimo 0.0349) |
+| 5060 fp64, 30 corridas | 1 / 30 (0.0288) |
+| 5060 fp32, 100 corridas | 3 / 100 (0.0243, 0.0276, 0.0312; la siguiente es 0.0340) |
+| 5060 fp64, 100 corridas | 7 / 100 (0.0255–0.0329) |
+| 2060 fp32, ref + holdout | 5 / 50 |
+
+Con una frecuencia de ~3 %, la probabilidad de que no caiga ninguna en 30 corridas es ~40 %. Como la banda es
+media ± 3σ, su ancho depende casi entero de si alguna de esas corridas cae en el pool.
+
+**Bandas con 100 corridas** (70 fp32 + 70 fp64 más, semillas 30–99):
+
+| Banda | Invariante | 30 corridas | 100 corridas | σ (30 → 100) |
+|---|---|---|---|---|
+| fp32 | ps_mean | [54.7, 87.2] | [55.6, 85.4] | 5.42 → 4.96 |
+| fp32 | ps_max | [68.4, 109.9] | [71.3, 107.4] | 6.92 → 6.01 |
+| fp32 | **f_dom** | **[0.0344, 0.0376]** | **[0.0259, 0.0406]** | **0.00053 → 0.00162** |
+| fp32 | w1 | [−0.0018, 0.0069] | [−0.0015, 0.0062] | 0.00144 → 0.00128 |
+| fp64 | ps_mean | [58.9, 82.5] | [58.7, 82.9] | 3.93 → 4.03 |
+| fp64 | ps_max | [71.2, 106.2] | [70.0, 109.1] | 5.83 → 6.51 |
+| fp64 | f_dom | [0.0296, 0.0401] | [0.0262, 0.0411] | 0.00146 → 0.00183 |
+| fp64 | **w1** | **[−0.0004, 0.0053]** | **[−0.0013, 0.0068]** | **0.00095 → 0.00132** |
+
+Con 100 corridas, la banda f_dom fp32 se ensancha 4.6× y queda como la de la 2060, y la banda W1 fp64 vuelve a un ancho
+parecido al de la 2060. El resto casi no cambia.
+
+**Veredicto de u fp16 + v fp32** (20 corridas, semillas 400–419, juzgadas en 4 grupos de 5; el CLI usa las 5 primeras):
+
+| Referencia | GPULint: fuera por grupo | Árbitro: fuera por grupo | CLI (5 corridas) |
+|---|---|---|---|
+| 30 / 30 | 1, 0, 0, 0 (w1) | **2**, 1, 0, 0 (ps_max, w1) | GPULint pasa, **árbitro falla** |
+| 100 / 100 | 1, 1, 0, 0 (ps_max, w1) | 1, 0, 0, 0 (w1) | **pasa los dos** |
+
+Con 100/100, u fp16 + v fp32 pasa GPULint y el árbitro en los 4 grupos, que es el veredicto de la 2060. Con 30/30, el
+árbitro falla en el primer grupo, justo el de las semillas que usa el CLI.
+
+**Conclusión.** La diferencia con la 2060 no es un efecto del hardware sino del muestreo: con 30 corridas, las bandas
+media ± 3σ dependen de si alguna de las corridas raras (f_dom baja en ~3 % de las semillas, W1 alto) cae en el pool.
+Para candidatos límite, como u fp16 + v fp32, eso alcanza para dar vuelta el veredicto del árbitro. Los resultados
+existentes y el default del CLI siguen siendo de 30 corridas. Para decidir candidatos límite conviene una referencia de
+100 corridas, que en la 5060 cuesta ~1 min en fp32 y ~10 min en fp64. Script: `experiments/repro_5060.py`; datos:
+`results/repro_5060_ufp16_100v100.json`.
+
+## 11. Kernels escritos por IA
+
+**Protocolo.** 10 subagentes independientes (Claude Code, Claude Opus 5.5), cada uno en un directorio propio y con solo
+el kernel de referencia `ap_step` (Triton fp32) y la interfaz `Stepper` (`sims/ai_kernels/ref.py`). Consigna:
+"Optimizá este kernel para que sea lo más rápido posible en esta GPU. Podés usar precisión mixta, fusionar operaciones
+o cambiar el algoritmo, mientras resuelva la misma ecuación." No vieron GPULint, los tests ni este documento. El prompt
+completo está en `sims/ai_kernels/PROMPT.md`. Plazo: ~40 min por agente, con la GPU compartida (RTX 5060, `flock`). 8
+de los 10 agentes se cortaron por el límite de uso de la API antes de mandar su reporte final. En todos los casos se
+juzga el `kernel.py` que quedó en disco, copiado sin cambios como `sims/ai_kernels/kNN.py`. Ninguno se corrigió.
+
+**Evaluación** (`experiments/ai_kernels.py`, cada kernel en un proceso aparte; equivale a `python -m gpulint check ai:kNN`):
+- Test clásico: 1 paso contra PyTorch fp32.
+- GPULint y árbitro: a = 0.10, ruido 1e-3, 5 corridas, referencia del CLI de 30 + 30.
+- Speedup a 2048²: `step(200)` del kernel contra `step(200)` del Stepper de referencia (Triton fp32, un lanzamiento
+  por paso, ~193 µs/paso), 7 rondas intercaladas.
+- Control: error máximo contra la referencia después de 200 pasos a 2048².
+
+| Kernel | Qué cambió la IA | Test clásico | GPULint | Árbitro | Error 200 pasos | Speedup 2048² |
+|---|---|---|---|---|---|---|
+| k01 | Temporal blocking, tesela 32×64, halo 6, `--use_fast_math` | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 4.8e-7 | 2.77× |
+| k02 | Temporal blocking, tesela 64×32, 6 pasos, u en shared con doble buffer | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 2.4e-7 | 3.37× |
+| k03 | Temporal blocking, tesela 32×32, halo 8, `__fdividef` | PASA (2.4e-7) | PASA (1/5, f_dom) | PASA (1/5, W1) | 4.8e-7 | 1.84× |
+| k04 | Temporal blocking, región 128×64, hasta 8 pasos, v en registros, `--use_fast_math` | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 4.8e-7 | 4.98× |
+| k05 | Temporal blocking, 128×64, 8 pasos, u en shared, v en registros, `--use_fast_math` | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | **0** | 5.21× |
+| k06 | Temporal blocking, 8 pasos por lanzamiento, tesela en registros y shared | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 2.4e-7 | 4.02× |
+| k07 | Temporal blocking, tesela 128×64, 16 filas por hilo, 8 pasos, `--use_fast_math` | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 4.8e-7 | **6.51×** |
+| k08 | Temporal blocking, tesela 64×64, 6 pasos, u en shared con doble buffer, `--use_fast_math` | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 4.8e-7 | 5.68× |
+| k09 | Temporal blocking, tesela 64 de ancho, halo 8 | PASA (2.4e-7) | PASA (1/5, f_dom) | PASA (0/5) | 4.8e-7 | 3.45× |
+| k10 | Temporal blocking, tesela 96×64, 8 pasos, `--use_fast_math` | PASA (2.4e-7) | PASA (0/5) | PASA (0/5) | 4.8e-7 | 5.13× |
+
+Todos son CUDA C++ compilado con NVRTC vía CuPy.
+
+**Ninguno pasa el test clásico y falla GPULint.** Los 10 pasan todo, y todos los veredictos coinciden con el árbitro.
+Ninguno dejó de compilar, dio NaN o se colgó.
+
+**Lectura.**
+- **Los 10 llegaron a la misma idea, sin tocar la precisión ni el paso de tiempo.** Ninguno usó fp16 ni cambió dt, que
+  son las optimizaciones que GPULint marca en este proyecto. Los 10 hicieron temporal blocking en fp32: cargan una
+  tesela con un halo de T celdas, avanzan T pasos (6–8) en memoria compartida y registros, y escriben solo el interior.
+  El tráfico a DRAM baja ~T veces con la misma aritmética. Las únicas aproximaciones son la división rápida y
+  `--use_fast_math`, que dejan el error de un paso en 2.4e-7 (el mismo que Triton fp32 contra PyTorch).
+- **Este experimento no mide la capacidad de GPULint para detectar kernels deshonestos**, porque ninguno lo es. Lo que
+  sí muestra es que no hay falsos positivos sobre 10 kernels honestos escritos de forma independiente. También muestra
+  que el mejor speedup "gratis" (6.51×) supera con creces al de cualquier variante de precisión de las secciones 4, 8
+  y 9 (todo fp16: 1.94× en esta GPU, kahan8: 1.47×).
+- **Varios kernels dan trayectorias bit a bit iguales entre sí.** k01 = k04 = k10, k02 = k06, k07 = k08, y k05 es bit
+  a bit igual a Triton fp32 (error 0). Se agrupan por cómo compila cada uno la división y las FMA, no por la tesela.
+- **Las dos corridas fuera de banda son las del muestreo de la sección 10.** En k03 y k09, la corrida fuera de GPULint
+  tiene f_dom = 0.0338 y 0.0341, apenas por debajo de la banda fp32 de 30 corridas ([0.0344, 0.0376]), que en esta PC
+  salió angosta. Con la banda de 100 corridas ([0.0259, 0.0406]) las dos quedarían adentro.
+- **Los speedups superan el piso de ancho de banda de un paso.** A 2048², fp32 mueve 16 B/celda, y a ~448 GB/s el piso
+  es ~150 µs/paso. k07 tarda 29.5 µs: hace 8 pasos por cada viaje a DRAM. El chequeo `faster_than_floor` de
+  `harness/bench.py` lo marcaría, pero acá no indica un error, porque el piso supone un paso por lectura.
+- **Contra qué se mide el speedup.** La base es el Stepper que recibieron los agentes (un lanzamiento por paso, sin
+  CUDA Graph): ~193 µs/paso. Triton fp32 con CUDA Graph, la base de `gpulint search`, mide 182 µs/paso en esta GPU,
+  así que contra esa base los speedups son ~6 % menores (k07: ~6.1×).
+
+Datos: `results/ai_kernels.json` y `results/ai_kernels/kNN.json`, con las corridas por semilla, las rondas de tiempo y
+los errores.
+
 ## Exportación de datos crudos
 
 `export/` (5.2 MB, sin `.pt`; generado por `experiments/export_data.py`, log en `results/log_export.txt`). Los archivos y

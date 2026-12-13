@@ -40,6 +40,11 @@ def parse(cand: str):
         if bug not in ect.BUGS:
             raise SystemExit(f"bug desconocido: {bug} (hay: {', '.join(ect.BUGS)})")
         return dict(cfg=FP32, bug=bug, backend="triton"), f"bug {bug} (fp32)"
+    if c.startswith("ai:"):  # kernel escrito por IA (sims/ai_kernels/kNN.py)
+        from sims.ai_kernels import NAMES as AI_NAMES
+        if c[3:] not in AI_NAMES:
+            raise SystemExit(f"kernel IA desconocido: {c} (hay: {', '.join('ai:' + n for n in AI_NAMES)})")
+        return dict(cfg=FP32, backend=c), f"kernel escrito por IA {c[3:]}"
     if c in ("torch", "pytorch", "pytorch-fp32"):
         return dict(cfg=FP32, backend="torch"), "PyTorch fp32 sin fusionar"
     c = ALIASES.get(c, c)
@@ -93,6 +98,11 @@ def classic(spec_kw: dict, a: float, noise: float) -> dict:
         ur, vr = torch_step(ur, vr, p)
     if spec_kw.get("backend") == "torch":
         uc, vc = torch_step(u, v, p, p.dt * cfg.dt_mult)
+    elif spec_kw.get("backend", "").startswith("ai:"):
+        from sims.ai_kernels import AISim
+        sim = AISim(spec_kw["backend"][3:], u, v, p)
+        sim.step(1)
+        uc, vc = sim.u, sim.v
     else:
         ui_, vi_ = u.to(cfg.u_dtype).contiguous(), v.to(cfg.v_dtype).contiguous()
         uc, vc = torch.empty_like(ui_), torch.empty_like(vi_)
