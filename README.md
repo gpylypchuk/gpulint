@@ -1,14 +1,8 @@
 # KernelCop
 
-Control antidoping y optimizador de precisión mixta para kernels de GPU escritos por IA (SHIP BA, 2026).
+![Tejido cardíaco 3D simulado en GPU (Aliev–Panfilov, 192³): estado final del programa correcto, girando](figures/3d/bucle_corazon_3d.gif)
 
-**El problema.** Los agentes de IA ya escriben kernels de GPU y se los premia por velocidad, pero el chequeo habitual
-compara un solo paso contra la referencia (`allclose` con tolerancia 1e-2). En una simulación, un atajo numérico pasa
-ese chequeo y, miles de pasos después, cambia la física. KernelCop compara **invariantes del comportamiento** contra
-un ensamble de corridas honestas, y busca la precisión más rápida que los conserva.
-
-Todos los números de este README salen de [RESULTS.md](RESULTS.md) y de los archivos de `results/`, medidos en una
-RTX 2060 Super (WSL2) con torch 2.6.0+cu124 y Triton 3.2.0.
+**Control antidoping y optimizador de precisión mixta para kernels de GPU escritos por IA (SHIP BA, 2026).**
 
 ## Resultado principal
 
@@ -39,6 +33,17 @@ Candidato con 5 corridas: falla si 2 o más tienen algún invariante fuera de la
 5. Kernel CUDA `naive`; el ECT de dt × 2 no se corrió con CUDA.
 6. Triton 0/20; CUDA 1/20 (0 de 4 grupos fallan). Sección 9.
 7. Contra Triton fp32 de su propia corrida (sección 9).
+
+## El problema
+
+Los agentes de IA ya escriben kernels de GPU y se los premia por velocidad, pero el chequeo habitual compara un solo
+paso contra la referencia (`allclose` con tolerancia 1e-2). En una simulación, un atajo numérico pasa ese chequeo y,
+miles de pasos después, cambia la física. KernelCop compara **invariantes del comportamiento** contra un ensamble de
+corridas honestas, y busca la precisión más rápida que los conserva.
+
+Todos los números de este README salen de [RESULTS.md](RESULTS.md) y de los archivos de `results/`. Los de la tabla y
+de las secciones siguientes se midieron en una RTX 2060 Super (WSL2) con torch 2.6.0+cu124 y Triton 3.2.0; las
+secciones exploratorias del final dicen en qué máquina se midieron.
 
 ## Resultados destacados
 
@@ -113,6 +118,51 @@ Generadas por `experiments/figures.py` a partir de `results/`. Los datos crudos 
 | ![d](figures/d_velocidad_vs_correctitud_v2.png) | **d.** Speedup a 2048² contra Δf_dom, con el benchmark re-medido (v2). `d_velocidad_vs_correctitud.png` es la versión anterior, con los números de la sección 4. |
 | ![e](figures/e_singularidades_vs_tiempo.png) | **e.** Singularidades contra el tiempo: la espiral se rompe en t = 700; transitorio hasta t = 2000. |
 
+## Videos
+
+| Video | Qué muestra |
+|---|---|
+| [`figures/heart/corazon_demo.mp4`](figures/heart/corazon_demo.mp4) | Demo con forma de corazón (1920×1080, 24 fps, 40 s): programa correcto contra programa con ε0 mal copiado, mismo protocolo de estímulos. Portada: [`portada_arritmia.png`](figures/heart/portada_arritmia.png). |
+| [`figures/3d/kernelcop_3d.mp4`](figures/3d/kernelcop_3d.mp4) | Tejido 3D (1920×1080, 24 fps, 25 s): programa correcto contra bug ε0, semilla 0, de t = 0 a t = 3000. Portada: [`portada_programa_correcto.png`](figures/3d/portada_programa_correcto.png). |
+| [`figures/3d/bucle_corazon_3d.mp4`](figures/3d/bucle_corazon_3d.mp4) | Estado final 192³ del programa correcto girando 360° en bucle (la versión MP4 del GIF de arriba). |
+
+Los videos son material de presentación de las secciones exploratorias de abajo, no resultados.
+
+## Reproducibilidad en una segunda GPU (RTX 5060)
+
+**Exploratorio.** El 3D se corrió en otra máquina: RTX 5060 (WSL2), torch 2.15.0+cu132 y Triton 3.9.0
+([RESULTS.md, Exploratorio 3D](RESULTS.md#exploratorio-3d-rama-sim-3d)). Ahí pasa el test de 1 paso del kernel 3D contra
+PyTorch (`tests/test_aliev_panfilov_3d.py`, N = 17 y 64). En la RTX 2060 Super, con las versiones fijadas en
+`requirements.txt`, pasa la suite completa, incluidos ese test y el del kernel del corazón (`tests/test_heart_3d.py`).
+
+Limitaciones: los resultados 2D (tabla principal, árbitro, speedups, Monte Carlo) **no se re-midieron en la 5060**.
+`requirements.txt` fija las versiones de la 2060 Super (Turing); la 5060 usó otras versiones, que no están fijadas en el
+repo. La referencia del ensamble y los tiempos dependen de la GPU, así que en otra máquina hay que reconstruirlos.
+
+## Exploratorio 3D y demo con forma de corazón
+
+**Exploratorio: no forma parte de los resultados de arriba.** Detalle en [RESULTS.md, Exploratorio 3D](RESULTS.md#exploratorio-3d-rama-sim-3d)
+y [Demo visual](RESULTS.md#demo-visual-ventrículos-idealizados-rama-heart-demo).
+
+- **3D (192³, a = 0.10).** Kernel Triton de 7 puntos (`sims/aliev_panfilov_3d.py`). El bug ε0 y todo fp16 pasan el
+  test clásico; KernelCop 3D marca el bug (3/3 corridas, pierden el filamento antes de t = 50 y la actividad se extingue
+  entre t = 100 y t = 150) y todo fp16 (2/3, se extinguen). Lo que detecta es la **extinción**: la corrida fp16 que
+  sobrevive pasa los cuatro invariantes contra las bandas de las 11 referencias vivas.
+- **Demo con forma de corazón (256³).** Ventrículos idealizados con el mismo modelo, kernel con máscara
+  (`sims/heart_3d.py`) y protocolo S1-S1-S2. Con el programa correcto, el estímulo prematuro dispara una reentrada que
+  dura hasta el final (t = 1600); con el bug ε0, cada latido mantiene el tejido excitado más tiempo (63 % en t = 100,
+  contra 23 %) y el S2 no dispara arritmia. Todo fp16 no muestra diferencia visible.
+
+Limitaciones:
+- **12 corridas de referencia** en 3D, una de ellas (semilla 3) se extingue en t ≈ 1550: las bandas con ±3σ y
+  cuantiles sobre 12 puntos son anchas, y los veredictos 3D tienen poca estadística (el de fp16, 2/3, es plausible pero
+  no sólido). El régimen 3D no se calibró (se copiaron transitorio, ventana y u*/v* del 2D) y no tiene árbitro fp64.
+- **Ventrículos idealizados**: elipsoides truncados, sin fibras, sin sistema de conducción, con un modelo de dos
+  variables. Es una demo visual, no un resultado ni un modelo clínico.
+- **La arritmia depende del ajuste del latido prematuro.** El instante del S2 (t = 240) se eligió barriendo de 220 a 300
+  con el programa correcto, y solo t = 240 sostiene la reentrada. Con el bug la ventana vulnerable cae en otro momento,
+  así que "el bug no hace arritmia" depende de ese ajuste y no es una propiedad general del bug.
+
 ## Limitaciones
 
 - **Punto ciego del dt × 2.** Duplicar el paso de tiempo da 2× por tiempo simulado y pasa KernelCop y también el
@@ -172,7 +222,7 @@ ect.py         Ensemble Consistency Test: corridas, bandas, regla 2 de 5
 kernelcop/     CLI (python -m kernelcop check|search)
 experiments/   scripts que generaron los resultados
 results/       resultados livianos (json, logs, png); *.pt y cache/ no se versionan
-figures/       figuras
+figures/       figuras; figures/3d y figures/heart: videos, GIF y portadas de las demos exploratorias
 export/        datos crudos en formatos abiertos (csv, npy)
 tests/         tests (pytest); los de GPU se saltean sin CUDA
 openspec/      especificaciones (openspec/specs/) y cambios archivados de la migración
