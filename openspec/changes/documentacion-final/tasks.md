@@ -2,7 +2,7 @@
 
 ## 1. README
 
-- [ ] 1.1 Escribir el README completo (problema, tabla principal, resultados destacados, cómo correrlo, figuras, limitaciones, SPEC vs. RESULTS) y verificar que cada cifra aparece en RESULTS.md o en `results/` y que las rutas de figuras existen
+- [x] 1.1 Escribir el README completo (problema, tabla principal, resultados destacados, cómo correrlo, figuras, limitaciones, SPEC vs. RESULTS) y verificar que cada cifra aparece en RESULTS.md o en `results/` y que las rutas de figuras existen
 
 ## 2. Cierre
 
