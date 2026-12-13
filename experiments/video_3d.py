@@ -118,6 +118,7 @@ class Panel:
         pos = self.center + self.radius * np.array([math.cos(el) * math.cos(a), math.cos(el) * math.sin(a), math.sin(el)])
         self.pl.camera_position = [tuple(pos), tuple(self.center), (0, 0, 1)]
         self.pl.camera.view_angle = 30
+        self.pl.render()  # sin esto, si la escena no cambió, screenshot devuelve la imagen anterior
         return Image.fromarray(self.pl.screenshot(return_img=True))
 
 
@@ -196,9 +197,32 @@ def portada():
     print("portada lista")
 
 
+def gif_bucle(n=90, fps=15, size=720):
+    """Estado final 192³ del programa correcto girando 360° (bucle perfecto): figures/3d/bucle_corazon_3d.gif y .mp4."""
+    u = np.load(DATA / "fp32_honesto_final.npz")["u"]
+    p = Panel((np.clip(u, 0, 1) * 255).round().astype(np.uint8)[None], BLUE, size=(2 * size, 2 * size))
+    p.radius = 3.6 * u.shape[0]
+    p.set_data(0)
+    frames = [p.render(360.0 * k / n - 0.0).resize((size, size), Image.LANCZOS) for k in range(n)]
+    pal = frames[0].quantize(colors=128, method=Image.MEDIANCUT)
+    q = [f.quantize(palette=pal, dither=Image.Dither.NONE) for f in frames]
+    path = OUT / "bucle_corazon_3d.gif"
+    q[0].save(path, save_all=True, append_images=q[1:], duration=int(1000 / fps), loop=0, optimize=True, disposal=1)
+    mp4 = OUT / "bucle_corazon_3d.mp4"
+    w = imageio_ffmpeg.write_frames(str(mp4), (size, size), fps=fps, codec="libx264", quality=None, macro_block_size=1,
+                                    output_params=["-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
+    w.send(None)
+    for f in frames:
+        w.send(np.asarray(f.convert("RGB")).tobytes())
+    w.close()
+    print(path, path.stat().st_size / 2**20, "MiB;", mp4, mp4.stat().st_size / 2**20, "MiB;", n / fps, "s")
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    if "--solo-portada" in sys.argv:
+    if "--gif" in sys.argv:
+        gif_bucle()
+    elif "--solo-portada" in sys.argv:
         portada()
     elif "--preview" in sys.argv:
         video(preview=True)
