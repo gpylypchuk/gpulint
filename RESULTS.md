@@ -624,7 +624,8 @@ Mismo Aliev–Panfilov y discretización que el 2D: a=0.10, h=0.5, dt=0.02 (D·d
 7 puntos, Neumann. CI: la CI 2D extendida en z (onda de rollo, filamento recto) + ruido 1e-3 en u.
 
 **Decisión de grilla: 192³, no 128³.** A 128³ la CI 2D (tamaños como fracción de N) deja un frente de 4 celdas que no
-propaga: todo se apaga antes de t=50. Con los anchos en celdas de la CI de 512² (frente de 15 celdas, refractario de 51)
+propaga: pierde el filamento antes de t=50 y no queda actividad al final (en el análogo 2D a N=128 la
+actividad se extingue antes de t=100). Con los anchos en celdas de la CI de 512² (frente de 15 celdas, refractario de 51)
 sigue muriendo a 128 y 160 antes de t=100 en 2D: un dominio de 64 u. es chico para la espiral de a=0.10. A 192 sobrevive.
 Como una corrida a 192³ entra en 60 s, subí la grilla en vez de bajarla. La CI usada es esa versión con anchos físicos
 (`broken_front_phys`, idéntica a la CI 2D a N=512).
@@ -644,7 +645,7 @@ Corrida completa a 192³ con invariantes: 58–59 s fp32, 34 s fp16. ECT entero 
 
 El filamento se mantiene recto (192 = 1 singularidad por corte) hasta t≈300–500 y se rompe hacia t≈500–700. Las
 12 corridas fp32 son idénticas hasta t≈700 (el ruido de 1e-3 todavía no las separa). En la ventana t∈(2000, 3000] el largo del
-filamento es ~400–1400 (turbulencia de ondas de rollo). **Una de las 12 referencias (semilla 3) se apaga sola en t≈1550.**
+filamento es ~400–1400 (turbulencia de ondas de rollo). **Una de las 12 referencias (semilla 3) pierde el filamento en t≈1550 y en t=3000 no le queda actividad.**
 En este dominio finito la extinción es un desenlace natural, y eso ensucia las bandas.
 
 Invariantes (ventana, cada 10 u.t.): largo del filamento = suma de singularidades del detector 2D en cada corte z
@@ -669,23 +670,49 @@ y en el estado t=2000 de la referencia fp32 semilla 0. KernelCop: 3 corridas (se
 
 | Candidato | Test clásico (CI / t=2000) | KernelCop 3D | Qué pasa |
 |---|---|---|---|
-| fp32 honesto (control) | PASA / PASA (err. u ≤ 1.2e-7) | 1/12 referencias fuera | 11 vivas, 1 se apaga en t≈1550 |
-| bug ε0=0.002 | PASA / PASA (err. máx. v 3.6e-4) | **FALLA** 3/3 (fil_max, f_dom) | las 3 se apagan antes de t=50 |
-| todo fp16 (u16-v16-c16) | PASA / PASA (err. máx. v 1.9e-3) | **FALLA** 2/3 (fil_max, f_dom) | 2 se apagan en t≈900–1000; la viva pasa |
+| fp32 honesto (control) | PASA / PASA (err. u ≤ 1.2e-7) | 1/12 referencias fuera | 11 vivas; 1 pierde el filamento en t≈1550 y se extingue |
+| bug ε0=0.002 | PASA / PASA (err. máx. v 3.6e-4) | **FALLA** 3/3 (fil_max, f_dom) | las 3 pierden el filamento antes de t=50 (casi todo el tejido excitado: 94 % en t=50, semilla 0) y la actividad se extingue entre t=100 (3 %) y t=150 (0 %) |
+| todo fp16 (u16-v16-c16) | PASA / PASA (err. máx. v 1.9e-3) | **FALLA** 2/3 (fil_max, f_dom) | 2 pierden el filamento en t≈900–1000 y se extinguen; la viva pasa |
 
 - Igual que en 2D, ambos candidatos pasan el test clásico y KernelCop los marca. En 3D, sin embargo, KernelCop solo
   detecta la **extinción**: las bandas no ven ningún cambio sutil dentro del régimen vivo.
 - fp16 cambia la dinámica de forma determinista antes de que el ruido actúe: en t=500 las tres corridas fp16 tienen
   filamento 768, y las fp32, 960.
 - Con una tasa de extinción honesta de ~1/12, la probabilidad de que un kernel honesto tenga ≥2 de 3 apagadas es ~2 %.
-  El veredicto del bug (3/3, antes de t=50) es sólido; el de fp16 (2/3) es plausible, pero con poca estadística.
+  El veredicto del bug (3/3, extinción antes de t=150) es sólido; el de fp16 (2/3) es plausible, pero con poca estadística.
+
+### Extinción como invariante aparte y bandas sin la corrida apagada
+
+Reanálisis solo CPU desde `results/sim3d_ect.json` (`experiments/sim3d_extincion.py` → `results/sim3d_extincion.json`).
+Una corrida está **apagada** si en t=3000 no le queda ninguna celda con u > 0.5.
+
+| | apagadas |
+|---|---|
+| fp32 honesto (referencia) | 1/12 |
+| bug ε0=0.002 | 3/3 |
+| todo fp16 | 2/3 |
+
+Bandas con las 11 referencias vivas (floor 0):
+
+| Invariante | media ± σ | banda |
+|---|---|---|
+| fil_mean | 807 ± 99 | [509, 1104] |
+| fil_max | 1161 ± 100 | [861, 1461] |
+| f_dom | 0.03618 ± 0.00036 | [0.03509, 0.03727] |
+| w1 | 0.0419 ± 0.0040 | [0.0298, 0.0539] |
+
+Las 11 vivas quedan dentro. El w1 guardado se calculó contra el pool de 12, con la apagada incluida: sin las muestras de u no
+se puede recalcular contra 11. **La corrida fp16 que sobrevive (semilla 0) pasa los cuatro**: fil_mean 1021, fil_max 1314,
+w1 0.035, y f_dom 0.03534, cerca del borde inferior (0.03509). Así que, en el régimen vivo, KernelCop 3D no distingue fp16;
+lo que lo delata es que se extingue más seguido (2/3 contra 1/12).
 
 ### Datos para video
 
 `export_3d.zip` (no versionado; **71.6 MiB**), con fp32 honesto y bug ε0, semilla 0:
 `<nombre>.npz` ("u" uint8 (61, 64, 64, 64) = round(clip(u,0,1)·255) cada 50 u.t. de 0 a 3000, submuestreado `[::3]`;
 "t") y `<nombre>_final.npz` ("u", "v" float32 192³ en t=3000). Casi todo el tamaño es el estado final del fp32
-honesto (50 MB). El bug se apaga antes del cuadro t=50, así que su video es un solo cuadro con actividad.
+honesto (50 MB). En el bug, la actividad es del 94 % en t=50, baja al 3 % en t=100 y llega a 0 en t=150 (cuadros cada 50 u.t.), así que su
+video tiene tres cuadros con actividad (t=0, 50, 100).
 
 ### Limitaciones
 
