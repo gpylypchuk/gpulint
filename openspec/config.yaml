@@ -1,0 +1,30 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: KernelCop (SHIP BA, 13/12/2026). Control antidoping y optimizador de
+  precisión mixta para kernels de GPU escritos por IA. Un kernel de simulación puede
+  pasar el test clásico de un paso (allclose 1e-2) y cambiar la dinámica tras miles
+  de pasos; KernelCop compara invariantes del comportamiento (singularidades de fase,
+  frecuencia dominante, W1 de la distribución de u) contra un ensamble de corridas
+  honestas (ECT: bandas de 30 corridas, regla 2 de 5, holdout) y un árbitro fp64.
+  Dominios: tejido cardíaco Aliev–Panfilov 2D (núcleo) y Monte Carlo de opción
+  barrera down-and-out (árbitro analítico con corrección BGK).
+
+  Stack (entorno medido en RTX 2060 Super, WSL2): Python 3.12, torch 2.6.0+cu124,
+  Triton 3.2.0 (Turing sm_75 no tiene soporte desde Triton 3.3), CuPy 14.2.0
+  (cupy-cuda12x, NVRTC, sin nvcc), numpy, scipy, matplotlib, pytest.
+
+  Convenciones:
+  - Este repo (wetboys) es la entrega; el código validado vive en ../kernelcop, que
+    es SOLO LECTURA. Se migra por bloques, un cambio de OpenSpec por bloque.
+  - Copia fiel: solo se permite limpiar imports, nombres y comentarios. No se cambia
+    lógica ni parámetros: los resultados medidos dependen de ellos.
+  - Ningún número se inventa: toda cifra sale de ../kernelcop/RESULTS.md o de results/.
+  - Tests: los que necesitan GPU se marcan con skip si no hay CUDA, nunca se borran.
+  - No se versionan .venv, __pycache__, results/*.pt ni results/cache/.
+  - Commits chicos en español, uno por paso lógico.
+skillsScope: project
