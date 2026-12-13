@@ -1,0 +1,693 @@
+{
+ "validation_200_steps": {
+  "naive": {
+   "u": 5.960464477539063e-08,
+   "v": 2.384185791015625e-07
+  },
+  "vec2": {
+   "u": 5.960464477539063e-08,
+   "v": 2.384185791015625e-07
+  },
+  "smem": {
+   "u": 5.960464477539063e-08,
+   "v": 2.384185791015625e-07
+  }
+ },
+ "classic": [
+  {
+   "state": "IC",
+   "name": "fp32",
+   "cfg": "u32-v32-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 1.1920928955078125e-07
+  },
+  {
+   "state": "IC",
+   "name": "u fp16 + v fp32",
+   "cfg": "u16-v32-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.00015628337860107422,
+   "v_maxabs": 1.1920928955078125e-07
+  },
+  {
+   "state": "IC",
+   "name": "v fp16",
+   "cfg": "u32-v16-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 0.00043654441833496094
+  },
+  {
+   "state": "IC",
+   "name": "todo fp16",
+   "cfg": "u16-v16-c16-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.00015628337860107422,
+   "v_maxabs": 0.00043654441833496094
+  },
+  {
+   "state": "IC",
+   "name": "dt\u00d72 (vs 2 pasos)",
+   "cfg": "u32-v32-c32-dt2",
+   "bug": "",
+   "passed": false,
+   "u_maxabs": 0.06603509187698364,
+   "v_maxabs": 0.014441847801208496
+  },
+  {
+   "state": "IC",
+   "name": "bug \u03b50",
+   "cfg": "u32-v32-c32-dt1",
+   "bug": "eps0",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 0.00032007694244384766
+  },
+  {
+   "state": "t2000_a0.15",
+   "name": "fp32",
+   "cfg": "u32-v32-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 1.1920928955078125e-07
+  },
+  {
+   "state": "t2000_a0.15",
+   "name": "u fp16 + v fp32",
+   "cfg": "u16-v32-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.0004590153694152832,
+   "v_maxabs": 4.410743713378906e-06
+  },
+  {
+   "state": "t2000_a0.15",
+   "name": "v fp16",
+   "cfg": "u32-v16-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 7.987022399902344e-06,
+   "v_maxabs": 0.0009733438491821289
+  },
+  {
+   "state": "t2000_a0.15",
+   "name": "todo fp16",
+   "cfg": "u16-v16-c16-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.0005665421485900879,
+   "v_maxabs": 0.0009752511978149414
+  },
+  {
+   "state": "t2000_a0.15",
+   "name": "dt\u00d72 (vs 2 pasos)",
+   "cfg": "u32-v32-c32-dt2",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.0008119940757751465,
+   "v_maxabs": 0.00033485889434814453
+  },
+  {
+   "state": "t2000_a0.15",
+   "name": "bug \u03b50",
+   "cfg": "u32-v32-c32-dt1",
+   "bug": "eps0",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 0.0003468543291091919
+  },
+  {
+   "state": "t2000_a0.1",
+   "name": "fp32",
+   "cfg": "u32-v32-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 2.384185791015625e-07
+  },
+  {
+   "state": "t2000_a0.1",
+   "name": "u fp16 + v fp32",
+   "cfg": "u16-v32-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.00044465065002441406,
+   "v_maxabs": 4.887580871582031e-06
+  },
+  {
+   "state": "t2000_a0.1",
+   "name": "v fp16",
+   "cfg": "u32-v16-c32-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 9.357929229736328e-06,
+   "v_maxabs": 0.00179290771484375
+  },
+  {
+   "state": "t2000_a0.1",
+   "name": "todo fp16",
+   "cfg": "u16-v16-c16-dt1",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.0005915164947509766,
+   "v_maxabs": 0.00179290771484375
+  },
+  {
+   "state": "t2000_a0.1",
+   "name": "dt\u00d72 (vs 2 pasos)",
+   "cfg": "u32-v32-c32-dt2",
+   "bug": "",
+   "passed": true,
+   "u_maxabs": 0.0011438727378845215,
+   "v_maxabs": 0.0002942085266113281
+  },
+  {
+   "state": "t2000_a0.1",
+   "name": "bug \u03b50",
+   "cfg": "u32-v32-c32-dt1",
+   "bug": "eps0",
+   "passed": true,
+   "u_maxabs": 5.960464477539063e-08,
+   "v_maxabs": 0.00036372244358062744
+  }
+ ],
+ "ect": [
+  {
+   "name": "fp32 (holdout)",
+   "label": "holdout",
+   "cuda_ect": {
+    "n_runs": 20,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 69.9635,
+     "ps_max": 90.45,
+     "f_dom": 0.036252484677742336,
+     "w1": 0.002071058496791432
+    }
+   },
+   "cuda_arbiter": {
+    "n_runs": 20,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 69.9635,
+     "ps_max": 90.45,
+     "f_dom": 0.036252484677742336,
+     "w1": 0.0027367064866874887
+    }
+   },
+   "triton_ect_passed": true,
+   "triton_ect_fail": 0,
+   "triton_arbiter_passed": true,
+   "triton_arbiter_fail": 0,
+   "agree": true
+  },
+  {
+   "name": "u fp16 + v fp32",
+   "label": "cfg:u16-v32-c32-dt1",
+   "cuda_ect": {
+    "n_runs": 5,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 71.17,
+     "ps_max": 90.2,
+     "f_dom": 0.03595469999520867,
+     "w1": 0.001656474795744926
+    }
+   },
+   "cuda_arbiter": {
+    "n_runs": 5,
+    "n_fail": 0,
+    "passed": true,
+    "groups_failed": 0,
+    "reasons": [],
+    "mean": {
+     "ps_mean": 71.17,
+     "ps_max": 90.2,
+     "f_dom": 0.03595469999520867,
+     "w1": 0.0019724847798901
+    }
+   },
+   "triton_ect_passed": true,
+   "triton_ect_fail": 1,
+   "triton_arbiter_passed": true,
+   "triton_arbiter_fail": 0,
+   "agree": true
+  },
+  {
+   "name": "v fp16",
+   "label": "cfg:u32-v16-c32-dt1",
+   "cuda_ect": {
+    "n_runs": 5,
+    "n_fail": 1,
+    "passed": true,
+    "groups_failed": 0,
+    "reasons": [
+     "f_dom",
+     "ps_mean",
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 64.03,
+     "ps_max": 83.8,
+     "f_dom": 0.03314318956900623,
+     "w1": 0.0059890203893873985
+    }
+   },
+   "cuda_arbiter": {
+    "n_runs": 5,
+    "n_fail": 1,
+    "passed": true,
+    "groups_failed": 0,
+    "reasons": [
+     "f_dom",
+     "ps_mean",
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 64.03,
+     "ps_max": 83.8,
+     "f_dom": 0.03314318956900623,
+     "w1": 0.004598959019553015
+    }
+   },
+   "triton_ect_passed": false,
+   "triton_ect_fail": 3,
+   "triton_arbiter_passed": true,
+   "triton_arbiter_fail": 1,
+   "agree": false
+  },
+  {
+   "name": "todo fp16",
+   "label": "cfg:u16-v16-c16-dt1",
+   "cuda_ect": {
+    "n_runs": 5,
+    "n_fail": 4,
+    "passed": false,
+    "groups_failed": 1,
+    "reasons": [
+     "f_dom",
+     "ps_mean",
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 60.788,
+     "ps_max": 79.8,
+     "f_dom": 0.030576324328191008,
+     "w1": 0.007648652773896593
+    }
+   },
+   "cuda_arbiter": {
+    "n_runs": 5,
+    "n_fail": 3,
+    "passed": false,
+    "groups_failed": 1,
+    "reasons": [
+     "f_dom",
+     "ps_mean",
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 60.788,
+     "ps_max": 79.8,
+     "f_dom": 0.030576324328191008,
+     "w1": 0.006332091631797166
+    }
+   },
+   "triton_ect_passed": false,
+   "triton_ect_fail": 5,
+   "triton_arbiter_passed": false,
+   "triton_arbiter_fail": 4,
+   "agree": true
+  },
+  {
+   "name": "bug \u03b50",
+   "label": "bug:eps0",
+   "cuda_ect": {
+    "n_runs": 5,
+    "n_fail": 5,
+    "passed": false,
+    "groups_failed": 1,
+    "reasons": [
+     "f_dom",
+     "ps_max",
+     "ps_mean",
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 31.671999999999997,
+     "ps_max": 54.4,
+     "f_dom": 0.020761677516012565,
+     "w1": 0.0319311647763308
+    }
+   },
+   "cuda_arbiter": {
+    "n_runs": 5,
+    "n_fail": 5,
+    "passed": false,
+    "groups_failed": 1,
+    "reasons": [
+     "f_dom",
+     "ps_max",
+     "ps_mean",
+     "w1"
+    ],
+    "mean": {
+     "ps_mean": 31.671999999999997,
+     "ps_max": 54.4,
+     "f_dom": 0.020761677516012565,
+     "w1": 0.03182885368169684
+    }
+   },
+   "triton_ect_passed": false,
+   "triton_ect_fail": 5,
+   "triton_arbiter_passed": false,
+   "triton_arbiter_fail": 5,
+   "agree": true
+  }
+ ],
+ "peak_bw_GBps": 393.0425139686276,
+ "sweep": {
+  "u32-v32-c32-dt1": [
+   {
+    "name": "triton",
+    "us": 187.13071823120117
+   },
+   {
+    "name": "cuda-naive-32x4",
+    "us": 173.36783409118652
+   },
+   {
+    "name": "cuda-naive-32x8",
+    "us": 173.59407424926758
+   },
+   {
+    "name": "cuda-naive-32x16",
+    "us": 174.1976833343506
+   },
+   {
+    "name": "cuda-naive-64x4",
+    "us": 173.4115982055664
+   },
+   {
+    "name": "cuda-naive-128x2",
+    "us": 173.3113670349121
+   },
+   {
+    "name": "cuda-naive-256x1",
+    "us": 173.29319953918457
+   },
+   {
+    "name": "cuda-naive-16x16",
+    "us": 173.39680671691895
+   },
+   {
+    "name": "cuda-vec2-32x4",
+    "us": 173.6851978302002
+   },
+   {
+    "name": "cuda-vec2-32x8",
+    "us": 173.83248329162598
+   },
+   {
+    "name": "cuda-vec2-64x4",
+    "us": 173.92552375793457
+   },
+   {
+    "name": "cuda-vec2-128x2",
+    "us": 173.92839431762695
+   },
+   {
+    "name": "cuda-vec2-16x8",
+    "us": 173.618803024292
+   },
+   {
+    "name": "cuda-smem-32x8",
+    "us": 233.83848190307617
+   },
+   {
+    "name": "cuda-smem-32x16",
+    "us": 243.98911476135254
+   },
+   {
+    "name": "cuda-smem-64x4",
+    "us": 231.50023460388184
+   },
+   {
+    "name": "cuda-smem-16x16",
+    "us": 234.42872047424316
+   }
+  ],
+  "u16-v16-c16-dt1": [
+   {
+    "name": "triton",
+    "us": 116.1188793182373
+   },
+   {
+    "name": "cuda-naive-32x4",
+    "us": 100.21551609039307
+   },
+   {
+    "name": "cuda-naive-32x8",
+    "us": 104.0345573425293
+   },
+   {
+    "name": "cuda-naive-32x16",
+    "us": 114.59495544433594
+   },
+   {
+    "name": "cuda-naive-64x4",
+    "us": 101.77063941955566
+   },
+   {
+    "name": "cuda-naive-128x2",
+    "us": 100.2134370803833
+   },
+   {
+    "name": "cuda-naive-256x1",
+    "us": 99.85568046569824
+   },
+   {
+    "name": "cuda-naive-16x16",
+    "us": 116.47359848022461
+   },
+   {
+    "name": "cuda-vec2-32x4",
+    "us": 87.70495891571045
+   },
+   {
+    "name": "cuda-vec2-32x8",
+    "us": 87.35360145568848
+   },
+   {
+    "name": "cuda-vec2-64x4",
+    "us": 87.61799812316895
+   },
+   {
+    "name": "cuda-vec2-128x2",
+    "us": 87.43832111358643
+   },
+   {
+    "name": "cuda-vec2-16x8",
+    "us": 87.44751930236816
+   },
+   {
+    "name": "cuda-smem-32x8",
+    "us": 206.3325595855713
+   },
+   {
+    "name": "cuda-smem-32x16",
+    "us": 221.99024200439453
+   },
+   {
+    "name": "cuda-smem-64x4",
+    "us": 211.25816345214844
+   },
+   {
+    "name": "cuda-smem-16x16",
+    "us": 209.69488143920898
+   }
+  ]
+ },
+ "final": [
+  {
+   "cfg": "u32-v32-c32-dt1",
+   "impl": "triton",
+   "us_med": 184.93408203125,
+   "us_min": 184.76655960083008,
+   "us_max": 186.56311988830566,
+   "speedup_per_sim_time": 1.0,
+   "frac_floor": 0.9232586864672925,
+   "valid": true,
+   "max_err_vs_torch": 2.384185791015625e-07
+  },
+  {
+   "cfg": "u32-v32-c32-dt1",
+   "impl": "cuda-naive-32x8",
+   "us_med": 172.82055854797363,
+   "us_min": 172.7676010131836,
+   "us_max": 173.36016654968262,
+   "speedup_per_sim_time": 1.070093069858432,
+   "frac_floor": 0.9879727220752487,
+   "valid": true,
+   "max_err_vs_torch": 2.384185791015625e-07
+  },
+  {
+   "cfg": "u32-v32-c32-dt1",
+   "impl": "cuda-naive-256x1",
+   "us_med": 172.71191596984863,
+   "us_min": 172.61655807495117,
+   "us_max": 173.29479217529297,
+   "speedup_per_sim_time": 1.0707662004255403,
+   "frac_floor": 0.9885941957184579,
+   "valid": true,
+   "max_err_vs_torch": 2.384185791015625e-07
+  },
+  {
+   "cfg": "u16-v32-c32-dt1",
+   "impl": "triton",
+   "us_med": 156.64184093475342,
+   "us_min": 156.2611198425293,
+   "us_max": 157.06528186798096,
+   "speedup_per_sim_time": 1.180617393971265,
+   "frac_floor": 0.8175114482837611,
+   "valid": true,
+   "max_err_vs_torch": 0.00295865535736084
+  },
+  {
+   "cfg": "u16-v32-c32-dt1",
+   "impl": "cuda-naive-32x8",
+   "us_med": 137.74943828582764,
+   "us_min": 137.46439933776855,
+   "us_max": 144.6459197998047,
+   "speedup_per_sim_time": 1.3425396454068659,
+   "frac_floor": 0.9296335421614557,
+   "valid": true,
+   "max_err_vs_torch": 0.00295865535736084
+  },
+  {
+   "cfg": "u16-v32-c32-dt1",
+   "impl": "cuda-vec2-32x8",
+   "us_med": 130.27912139892578,
+   "us_min": 130.02848148345947,
+   "us_max": 130.53184032440186,
+   "speedup_per_sim_time": 1.419522023524906,
+   "frac_floor": 0.9829395291382483,
+   "valid": true,
+   "max_err_vs_torch": 0.00295865535736084
+  },
+  {
+   "cfg": "u32-v16-c32-dt1",
+   "impl": "triton",
+   "us_med": 182.57415771484375,
+   "us_min": 181.8112850189209,
+   "us_max": 184.44512367248535,
+   "speedup_per_sim_time": 1.0129258398118541,
+   "frac_floor": 0.7013944352651036,
+   "valid": true,
+   "max_err_vs_torch": 0.027288079261779785
+  },
+  {
+   "cfg": "u32-v16-c32-dt1",
+   "impl": "cuda-naive-32x8",
+   "us_med": 137.06712245941162,
+   "us_min": 136.90752029418945,
+   "us_max": 141.10960006713867,
+   "speedup_per_sim_time": 1.349222765554247,
+   "frac_floor": 0.9342612287080363,
+   "valid": true,
+   "max_err_vs_torch": 0.027288079261779785
+  },
+  {
+   "cfg": "u32-v16-c32-dt1",
+   "impl": "cuda-vec2-32x8",
+   "us_med": 130.27976036071777,
+   "us_min": 130.0756025314331,
+   "us_max": 130.80632209777832,
+   "speedup_per_sim_time": 1.4195150614278509,
+   "frac_floor": 0.9829347082758118,
+   "valid": true,
+   "max_err_vs_torch": 0.027288079261779785
+  },
+  {
+   "cfg": "u16-v16-c16-dt1",
+   "impl": "triton",
+   "us_med": 118.03967952728271,
+   "us_min": 115.78879833221436,
+   "us_max": 118.65792274475098,
+   "speedup_per_sim_time": 1.5667111497749016,
+   "frac_floor": 0.7232398391074185,
+   "valid": true,
+   "max_err_vs_torch": 0.029241204261779785
+  },
+  {
+   "cfg": "u16-v16-c16-dt1",
+   "impl": "cuda-naive-32x8",
+   "us_med": 106.99704170227051,
+   "us_min": 104.04751777648926,
+   "us_max": 108.15423965454102,
+   "speedup_per_sim_time": 1.7284036931212243,
+   "frac_floor": 0.7978818616981594,
+   "valid": true,
+   "max_err_vs_torch": 0.029241204261779785
+  },
+  {
+   "cfg": "u16-v16-c16-dt1",
+   "impl": "cuda-vec2-32x8",
+   "us_med": 88.15615653991699,
+   "us_min": 88.13511848449707,
+   "us_max": 88.27303886413574,
+   "speedup_per_sim_time": 2.0978010985257973,
+   "frac_floor": 0.9684065433472854,
+   "valid": true,
+   "max_err_vs_torch": 0.029241204261779785
+  },
+  {
+   "cfg": "u32-v32-c32-dt2",
+   "impl": "triton",
+   "us_med": 185.48935890197754,
+   "us_min": 185.37856101989746,
+   "us_max": 187.08383560180664,
+   "speedup_per_sim_time": 1.994012843927926,
+   "frac_floor": 0.9204948395419036,
+   "valid": true,
+   "max_err_vs_torch": 0.043466150760650635
+  },
+  {
+   "cfg": "u32-v32-c32-dt2",
+   "impl": "cuda-naive-32x8",
+   "us_med": 172.76583671569824,
+   "us_min": 172.75015830993652,
+   "us_max": 173.29599380493164,
+   "speedup_per_sim_time": 2.1408640220412987,
+   "frac_floor": 0.9882856524474671,
+   "valid": true,
+   "max_err_vs_torch": 0.043466150760650635
+  },
+  {
+   "cfg": "u32-v32-c32-dt2",
+   "impl": "cuda-naive-256x1",
+   "us_med": 172.78024673461914,
+   "us_min": 172.73695945739746,
+   "us_max": 173.27688217163086,
+   "speedup_per_sim_time": 2.1406854721685686,
+   "frac_floor": 0.9882032285869843,
+   "valid": true,
+   "max_err_vs_torch": 0.043466150760650635
+  }
+ ]
+}
