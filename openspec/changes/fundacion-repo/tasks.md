@@ -6,8 +6,8 @@
 
 ## 2. Dependencias
 
-- [ ] 2.1 Crear `requirements.txt` con las versiones del `pip freeze` del venv real de la PC (marcadores de plataforma para triton, cupy y torch cu124) y verificar que coincide con la salida de `pip freeze` de `~/kernelcop/.venv`
-- [ ] 2.2 Crear `.venv` en la Mac con Python 3.12, instalar `requirements.txt` y verificar que `import torch, numpy, scipy, matplotlib, pytest` funciona
+- [x] 2.1 Crear `requirements.txt` con las versiones del `pip freeze` del venv real de la PC (marcadores de plataforma para triton, cupy y torch cu124) y verificar que coincide con la salida de `pip freeze` de `~/kernelcop/.venv`
+- [x] 2.2 Crear `.venv` en la Mac con Python 3.12, instalar `requirements.txt` y verificar que `import torch, numpy, scipy, matplotlib, pytest` funciona
 
 ## 3. Estructura de carpetas
 

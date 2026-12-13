@@ -1,0 +1,13 @@
+# Versiones del entorno donde se midieron los resultados (RTX 2060 Super, WSL2, Python 3.12.3).
+# Salen de `pip freeze` del venv de ../kernelcop en la PC con GPU.
+# Turing (sm_75) no tiene soporte en Triton >= 3.3: no actualizar triton ni torch.
+--extra-index-url https://download.pytorch.org/whl/cu124
+
+torch==2.6.0+cu124; sys_platform == "linux"
+torch==2.6.0; sys_platform == "darwin"
+triton==3.2.0; sys_platform == "linux"
+cupy-cuda12x==14.2.0; sys_platform == "linux"
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.2.0
