@@ -93,5 +93,7 @@ def test_sin_artefactos_pesados():
     files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split()
     assert files, "no es un repo git"
     assert not [f for f in files if f.endswith(".pt") or f.startswith("results/cache/")]
-    big = [f for f in files if (ROOT / f).is_file() and (ROOT / f).stat().st_size > 2 * 2**20]
+    # videos/GIF de las demos (figures/): hasta 12 MB; el resto, hasta 2 MB
+    limit = lambda f: 12 * 2**20 if f.startswith("figures/") and f.endswith((".mp4", ".gif")) else 2 * 2**20
+    big = [f for f in files if (ROOT / f).is_file() and (ROOT / f).stat().st_size > limit(f)]
     assert not big, big
