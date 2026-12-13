@@ -1,0 +1,20 @@
+
+=== a=0.15: fp64 ps=1.00±0.00 f=0.0301630±5.8e-13
+  ref fp32 (30)      fuera 30/30 grupos que fallan 6/6 -> FALLA ['f_dom'] ps=1.00 df=+0.0000% w1=0.0012
+  holdout fp32 (20)  fuera 20/20 grupos que fallan 4/4 -> FALLA ['f_dom', 'w1'] ps=1.00 df=+0.0000% w1=0.0014
+  PyTorch fp32       fuera 5/5 -> FALLA ['f_dom'] ps=1.00 df=+0.0000% w1=0.0009
+  u fp16 + v fp32    fuera 5/5 -> FALLA ['f_dom'] ps=1.00 df=-0.0915% w1=0.0011
+  v fp16             fuera 5/5 -> FALLA ['f_dom', 'w1'] ps=1.00 df=-0.2779% w1=0.0022
+  todo fp16          fuera 5/5 -> FALLA ['f_dom', 'w1'] ps=1.00 df=-0.2946% w1=0.0027
+  dt×2               fuera 5/5 -> FALLA ['f_dom'] ps=1.00 df=-0.0788% w1=0.0011
+  bug ε0=0.002       fuera 5/5 -> FALLA ['f_dom', 'ps_max', 'ps_mean', 'w1'] ps=26.28 df=-0.4979% w1=0.0174
+
+=== a=0.1: fp64 ps=68.96±5.55 f=0.0354893±0.00089
+  ref fp32 (30)      fuera 3/30 grupos que fallan 0/6 -> PASA ['f_dom'] ps=71.49 df=-0.4610% w1=0.0028
+  holdout fp32 (20)  fuera 2/20 grupos que fallan 1/4 -> FALLA ['f_dom', 'w1'] ps=70.99 df=+0.7435% w1=0.0031
+  PyTorch fp32       fuera 0/5 -> PASA [] ps=74.73 df=+1.7209% w1=0.0027
+  u fp16 + v fp32    fuera 0/5 -> PASA [] ps=71.13 df=+1.1066% w1=0.0019
+  v fp16             fuera 5/5 -> FALLA ['f_dom', 'w1'] ps=56.95 df=-9.5518% w1=0.0064
+  todo fp16          fuera 5/5 -> FALLA ['f_dom'] ps=67.35 df=-9.9861% w1=0.0036
+  dt×2               fuera 0/5 -> PASA [] ps=74.79 df=+1.9050% w1=0.0039
+  bug ε0=0.002       fuera 5/5 -> FALLA ['f_dom', 'ps_max', 'ps_mean', 'w1'] ps=28.82 df=-41.4989% w1=0.0317
