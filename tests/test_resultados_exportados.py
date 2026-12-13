@@ -18,7 +18,7 @@ RTOL = 1e-5   # el CSV redondea a ~9 cifras
 
 
 def read_csv(name):
-    with open(EXPORT / name, newline="") as f:
+    with open(EXPORT / name, newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
