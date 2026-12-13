@@ -28,13 +28,19 @@ def main(argv=None):
                                              "un nombre de config (u16-v32-c32-dt1...), ai:k01..ai:k10 y ai16:k01..ai16:k04 (kernels escritos por IA). mc: fp32, camino-fp16, "
                                              "acumulador-fp16, todo-fp16, bug:ito")
             s.add_argument("--velocidad", action="store_true", help="medir también el speedup (rápido, 3 rondas)")
-        s.add_argument("--dominio", choices=("cardiaco", "mc"), default="cardiaco")
+        s.add_argument("--dominio", choices=("cardiaco", "mc", "md"), default="cardiaco",
+                       help="md: fluido de Lennard-Jones (candidatos fp32, fp64, fp16, bug:eps; sin search)")
         s.add_argument("--a", type=float, default=0.10, help="régimen cardíaco (0.10 ruptura, 0.15 estable)")
         s.add_argument("--ruido", type=float, default=1e-3, help="ruido inicial en u del ensamble cardíaco")
         s.add_argument("--corridas", type=int, default=5, help="corridas del candidato (regla: falla si ≥ 2)")
     args = ap.parse_args(argv)
     os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # rutas results/ relativas al repo
-    if args.dominio == "mc":
+    if args.dominio == "md":
+        from . import md
+        if args.cmd != "check":
+            raise SystemExit("--dominio md solo tiene check")
+        r = md.check(args.candidato, args.corridas)
+    elif args.dominio == "mc":
         from . import mc
         r = mc.check(args.candidato, args.corridas, args.velocidad) if args.cmd == "check" else mc.search(args.corridas)
     else:

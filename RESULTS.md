@@ -780,6 +780,48 @@ fuera de banda en ningún invariante. Ninguno pasa el test clásico y falla GPUL
 
 Datos: `results/ai16_kernels.json` y `results/ai16_kernels/kNN.json`.
 
+## 12. Dinámica molecular: fluido de Lennard-Jones (rama `md-kernel`)
+
+Tercer dominio (`python -m gpulint check <fp32|fp16|bug:eps> --dominio md`), RTX 5060. Simulador propio en
+PyTorch (`sims/lj_md.py`): 4000 partículas (FCC 10³ fundida a T=3), ρ=0.8, T=1.0, caja periódica, rc=2.5 con
+potencial desplazado, lista de Verlet (piel 0.5, se rehace cada 10 pasos), velocity Verlet con dt=0.005 y termostato de
+Berendsen (τ=0.1); 400 + 800 + 2000 pasos (fusión + equilibrado + producción). Una corrida fp32 tarda ~6 s y una fp64
+~10 s. La primera versión, con todos los pares (N×N), tardaba 55 s.
+
+- **Invariantes** (en la ventana de producción): temperatura media, energía potencial media por partícula, W1 de
+  la distribución de distancias de pares r < 3.5 (equivale a comparar g(r)) contra el pool de la referencia, y
+  coeficiente de difusión (pendiente del MSD / 6 en la segunda mitad).
+- **Referencia:** 30 corridas fp32 con semillas distintas → `ect.make_bands`. Un candidato falla con 2 de 5
+  corridas fuera. **Árbitro:** 10 corridas fp64 (no 30, para no pasar del corte), con las mismas bandas y la misma regla.
+- **Candidatos:** `fp16`: posiciones y fuerzas guardadas en fp16 (cálculo y velocidades en fp32). `bug:eps`: ε de
+  Lennard-Jones = 0.995 en lugar de 1.0. `fp32`: control honesto con otras semillas. Test clásico: fuerzas de
+  un paso contra fp64 sobre la configuración final de una corrida de referencia, `allclose` rtol=atol=1e-2.
+
+| candidato | test clásico (err. máx.) | GPULint | árbitro fp64 | qué se sale |
+|---|---|---|---|---|
+| fp32 (control) | ✓ 1.3e-3 | ✓ 1/5 | ✓ 1/5 | una corrida con W1 apenas fuera (GPULint); una con T fuera (árbitro) |
+| fp16 | ✗ 13.8 | ✗ 5/5 | ✗ 5/5 | T media +0.4 % (1.0042–1.0045 vs [0.9997, 1.0003]); U −0.3 % |
+| bug:eps (ε=0.995) | ✓ 0.51 | ✗ 5/5 | ✗ 5/5 | U media +0.6 % (−4.660 vs [−4.694, −4.685]) |
+
+- **El bug de ε pasa el test clásico y GPULint lo detecta.** Cambiar ε en 0.5 % cambia las fuerzas en 0.5 %, por
+  debajo del 1e-2 del `allclose`. Pero corre la energía potencial media unas 6 veces el semiancho de la banda, en las 5
+  corridas, y el árbitro fp64 coincide. Este es el resultado que buscaba la demo, el mismo patrón que ε0 en el cardíaco.
+- **fp16 no hace falta GPULint: lo agarra el test clásico.** Con L ≈ 17 el ulp de fp16 en las posiciones es
+  0.0156, y el error de fuerza llega a 13.8 en un paso. En la dinámica, el redondeo de posiciones calienta el sistema
+  y el termostato no llega a compensarlo: la T media queda 0.4 % arriba y U 0.3 % abajo. GPULint y el árbitro también lo
+  marcan.
+- **g(r) y la difusión no detectan nada.** En los dos candidatos, W1 y D quedan dentro de la banda. La figura muestra
+  por qué: las curvas g(r) de fp16 y del bug quedan dentro de la dispersión min–máx de la referencia. La difusión tiene
+  ±13 % de dispersión entre corridas con 2000 pasos. En este dominio los que discriminan son los promedios
+  termodinámicos (T, U), que con 4000 partículas tienen bandas muy angostas (T ±0.03 %, U ±0.1 %).
+- **Falso positivo parcial en el control:** una de 5 corridas fp32 honestas cae fuera en W1 (0.00501 contra un límite
+  de 0.00493). La regla de 2 de 5 la absorbe, como en el cardíaco.
+
+Figuras: `figures/md_gr.png` (g(r) de la referencia con banda min–máx, fp16 y bug) y `figures/md_particulas.png`.
+Datos: `results/md_demo.json`, `results/md_demo_gr.json`, `results/md_demo.log`; script `experiments/md_demo.py`.
+Límites: un solo estado termodinámico, árbitro de 10 corridas, y en esta implementación fp16 es solo
+almacenamiento emulado (no se midió velocidad).
+
 ## Exportación de datos crudos
 
 `export/` (5.2 MB, sin `.pt`; generado por `experiments/export_data.py`, log en `results/log_export.txt`). Los archivos y

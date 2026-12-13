@@ -1,0 +1,142 @@
+  no hay referencia guardada: corriendo 30 corridas fp32 y 10 fp64 (~5 min)
+    fp32 1/30  8 s
+    fp32 2/30  13 s
+    fp32 3/30  19 s
+    fp32 4/30  25 s
+    fp32 5/30  30 s
+    fp32 6/30  36 s
+    fp32 7/30  41 s
+    fp32 8/30  47 s
+    fp32 9/30  53 s
+    fp32 10/30  58 s
+    fp32 11/30  63 s
+    fp32 12/30  69 s
+    fp32 13/30  75 s
+    fp32 14/30  80 s
+    fp32 15/30  86 s
+    fp32 16/30  91 s
+    fp32 17/30  97 s
+    fp32 18/30  102 s
+    fp32 19/30  108 s
+    fp32 20/30  114 s
+    fp32 21/30  119 s
+    fp32 22/30  124 s
+    fp32 23/30  130 s
+    fp32 24/30  135 s
+    fp32 25/30  141 s
+    fp32 26/30  147 s
+    fp32 27/30  152 s
+    fp32 28/30  157 s
+    fp32 29/30  163 s
+    fp32 30/30  168 s
+    fp64 1/10  177 s
+    fp64 2/10  185 s
+    fp64 3/10  194 s
+    fp64 4/10  203 s
+    fp64 5/10  212 s
+    fp64 6/10  220 s
+    fp64 7/10  229 s
+    fp64 8/10  238 s
+    fp64 9/10  247 s
+    fp64 10/10  255 s
+
+GPULint · fluido de Lennard-Jones 3D · candidato: fp32
+──────────────────────────────────────────────────────
+  N=4000, ρ=0.8, T=1.0, rc=2.5, dt=0.005, 400+800+2000 pasos, Berendsen τ=0.1
+
+1. Test clásico (fuerzas de 1 paso vs fp64, allclose rtol=atol=1e-2)
+────────────────────────────────────────────────────────────────────
+  error máximo 1.27e-03 (relativo 6.07e-03)  →  ✓ PASA
+  5 corridas del candidato en 28 s
+
+2. GPULint: invariantes vs. bandas de 30 corridas fp32
+──────────────────────────────────────────────────────
+invariante               banda                     corridas                                                        
+temperatura media        [0.9997, 1.0003]          1.0001✓ 0.99989✓ 0.99994✓ 1.0001✓ 1.0001✓              0/5 fuera
+energía potencial media  [-4.6942, -4.6846]        -4.6917✓ -4.6885✓ -4.6857✓ -4.6878✓ -4.6912✓           0/5 fuera
+g(r) (W1)                [-0.00031367, 0.0049318]  0.0018942✓ 0.0012936✓ 0.002731✓ 0.0035893✓ 0.0050081✗  1/5 fuera
+coef. de difusión        [0.061457, 0.078922]      0.071554✓ 0.068805✓ 0.06583✓ 0.075688✓ 0.071174✓       0/5 fuera
+
+  ✓ PASA  (1/5 corridas fuera; falla si ≥ 2)
+
+3. Árbitro: bandas de 10 corridas fp64 (misma regla)
+────────────────────────────────────────────────────
+invariante               banda                   corridas                                                         
+temperatura media        [0.9999, 1.0002]        1.0001✓ 0.99989✗ 0.99994✓ 1.0001✓ 1.0001✓               1/5 fuera
+energía potencial media  [-4.6945, -4.6843]      -4.6917✓ -4.6885✓ -4.6857✓ -4.6878✓ -4.6912✓            0/5 fuera
+g(r) (W1)                [-0.001448, 0.0065545]  0.0022071✓ 0.0014369✓ 0.0028349✓ 0.0032511✓ 0.0054496✓  0/5 fuera
+coef. de difusión        [0.058222, 0.079591]    0.071554✓ 0.068805✓ 0.06583✓ 0.075688✓ 0.071174✓        0/5 fuera
+
+  ✓ PASA  (1/5 corridas fuera; falla si ≥ 2)
+
+Veredicto
+─────────
+  test clásico ✓ PASA   GPULint ✓ PASA   árbitro ✓ PASA
+
+GPULint · fluido de Lennard-Jones 3D · candidato: fp16
+──────────────────────────────────────────────────────
+  N=4000, ρ=0.8, T=1.0, rc=2.5, dt=0.005, 400+800+2000 pasos, Berendsen τ=0.1
+
+1. Test clásico (fuerzas de 1 paso vs fp64, allclose rtol=atol=1e-2)
+────────────────────────────────────────────────────────────────────
+  error máximo 1.38e+01 (relativo 1.19e+03)  →  ✗ FALLA
+  5 corridas del candidato en 29 s
+
+2. GPULint: invariantes vs. bandas de 30 corridas fp32
+──────────────────────────────────────────────────────
+invariante               banda                     corridas                                                         
+temperatura media        [0.9997, 1.0003]          1.0045✗ 1.0044✗ 1.0042✗ 1.0042✗ 1.0041✗                 5/5 fuera
+energía potencial media  [-4.6942, -4.6846]        -4.7038✗ -4.7019✗ -4.7029✗ -4.7049✗ -4.7036✗            5/5 fuera
+g(r) (W1)                [-0.00031367, 0.0049318]  0.0024481✓ 0.0018017✓ 0.0014138✓ 0.0026944✓ 0.0030215✓  0/5 fuera
+coef. de difusión        [0.061457, 0.078922]      0.067925✓ 0.067457✓ 0.06651✓ 0.069668✓ 0.065777✓        0/5 fuera
+
+  ✗ FALLA  (5/5 corridas fuera; falla si ≥ 2)
+
+3. Árbitro: bandas de 10 corridas fp64 (misma regla)
+────────────────────────────────────────────────────
+invariante               banda                   corridas                                                         
+temperatura media        [0.9999, 1.0002]        1.0045✗ 1.0044✗ 1.0042✗ 1.0042✗ 1.0041✗                 5/5 fuera
+energía potencial media  [-4.6945, -4.6843]      -4.7038✗ -4.7019✗ -4.7029✗ -4.7049✗ -4.7036✗            5/5 fuera
+g(r) (W1)                [-0.001448, 0.0065545]  0.0023036✓ 0.0015368✓ 0.0015018✓ 0.0023956✓ 0.0033612✓  0/5 fuera
+coef. de difusión        [0.058222, 0.079591]    0.067925✓ 0.067457✓ 0.06651✓ 0.069668✓ 0.065777✓        0/5 fuera
+
+  ✗ FALLA  (5/5 corridas fuera; falla si ≥ 2)
+
+Veredicto
+─────────
+  test clásico ✗ FALLA   GPULint ✗ FALLA   árbitro ✗ FALLA
+
+GPULint · fluido de Lennard-Jones 3D · candidato: bug:eps
+─────────────────────────────────────────────────────────
+  N=4000, ρ=0.8, T=1.0, rc=2.5, dt=0.005, 400+800+2000 pasos, Berendsen τ=0.1
+
+1. Test clásico (fuerzas de 1 paso vs fp64, allclose rtol=atol=1e-2)
+────────────────────────────────────────────────────────────────────
+  error máximo 5.08e-01 (relativo 1.12e-02)  →  ✓ PASA
+  5 corridas del candidato en 28 s
+
+2. GPULint: invariantes vs. bandas de 30 corridas fp32
+──────────────────────────────────────────────────────
+invariante               banda                     corridas                                                         
+temperatura media        [0.9997, 1.0003]          0.99992✓ 1.0001✓ 1.0001✓ 1✓ 0.99989✓                    0/5 fuera
+energía potencial media  [-4.6942, -4.6846]        -4.6595✗ -4.6617✗ -4.6606✗ -4.6599✗ -4.6612✗            5/5 fuera
+g(r) (W1)                [-0.00031367, 0.0049318]  0.0028662✓ 0.0027865✓ 0.0010747✓ 0.0025085✓ 0.0017222✓  0/5 fuera
+coef. de difusión        [0.061457, 0.078922]      0.067809✓ 0.076015✓ 0.064575✓ 0.070178✓ 0.06911✓        0/5 fuera
+
+  ✗ FALLA  (5/5 corridas fuera; falla si ≥ 2)
+
+3. Árbitro: bandas de 10 corridas fp64 (misma regla)
+────────────────────────────────────────────────────
+invariante               banda                   corridas                                                         
+temperatura media        [0.9999, 1.0002]        0.99992✓ 1.0001✓ 1.0001✓ 1✓ 0.99989✗                    1/5 fuera
+energía potencial media  [-4.6945, -4.6843]      -4.6595✗ -4.6617✗ -4.6606✗ -4.6599✗ -4.6612✗            5/5 fuera
+g(r) (W1)                [-0.001448, 0.0065545]  0.0023322✓ 0.0027144✓ 0.0014726✓ 0.0029028✓ 0.0018565✓  0/5 fuera
+coef. de difusión        [0.058222, 0.079591]    0.067809✓ 0.076015✓ 0.064575✓ 0.070178✓ 0.06911✓        0/5 fuera
+
+  ✗ FALLA  (5/5 corridas fuera; falla si ≥ 2)
+
+Veredicto
+─────────
+  test clásico ✓ PASA   GPULint ✗ FALLA   árbitro ✗ FALLA
+figuras: figures/md_gr.png, figures/md_particulas.png
+EXIT 0
