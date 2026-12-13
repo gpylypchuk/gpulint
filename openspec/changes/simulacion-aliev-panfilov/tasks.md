@@ -2,7 +2,7 @@
 
 ## 1. Import opcional de Triton
 
-- [ ] 1.1 Crear `sims/_triton.py` (reexporta Triton si está; si no, stub que falla al lanzar) con `tests/test_sin_gpu.py`, y verificar que el test pasa en la Mac
+- [x] 1.1 Crear `sims/_triton.py` (reexporta Triton si está; si no, stub que falla al lanzar) con `tests/test_sin_gpu.py`, y verificar que el test pasa en la Mac
 
 ## 2. Simulación
 
