@@ -9,7 +9,7 @@
 
 ## 2. Verificación en la GPU
 
-- [ ] 2.1 Correr `python -m pytest -q` en la PC y verificar que pasan todos los tests
+- [x] 2.1 Correr `python -m pytest -q` en la PC y verificar que pasan todos los tests
 
 ## Workflow follow-up
 
