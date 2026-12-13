@@ -2,7 +2,7 @@
 
 ## 1. Copia
 
-- [ ] 1.1 Copiar los 17 scripts restantes de `experiments/`; verificar con `cmp` y `py_compile`
+- [x] 1.1 Copiar los 17 scripts restantes de `experiments/`; verificar con `cmp` y `py_compile`
 - [ ] 1.2 Copiar los resultados livianos restantes de `results/` (sin `.pt` ni `cache/`); verificar con `cmp` y con `git status` que no entra ningún `.pt`
 - [ ] 1.3 Copiar `figures/` (6 PNG); verificar con `cmp`
 - [ ] 1.4 Copiar `export/` (README, CSV, NPY, `_checks.json`); verificar con `cmp` y tamaños
