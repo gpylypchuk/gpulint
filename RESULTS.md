@@ -951,3 +951,25 @@ promedio y frentes que se rompen (fibrilación).
 (programa correcto en t=700, plena arritmia). **Respaldo:** `heart_demo.zip` (no versionado, 217 MiB): la geometría
 (máscara empaquetada, malla de superficie, índice de celda por vértice) y, por corrida, el voltaje en la superficie
 cada 2 u.t., el volumen 128³ cada 10 u.t. y la fracción de tejido excitado, más el volumen completo del correcto en t=700.
+
+## Dinámica molecular con OpenMM (rama `md-openmm`, exploratorio)
+
+Dipéptido de alanina (PDB `alanine-dipeptide-implicit.pdb` de los tests de OpenMM), amber14 (ff14SB) + GBn2, 300 K,
+Langevin (1/ps, 2 fs), OpenMM 8.6.1 CUDA en la RTX 2060 Super (venv aparte `~/venvs/md`). ~150 ns/día por réplica con 6
+en paralelo (~900 ns/día en total). Corridas de 10 ps de equilibrado + 150 ps (un cuadro por ps). Scripts:
+`experiments/md_openmm.py`, `experiments/md_analisis.py` → `results/md_runs.json`, `results/md_dihedrals.npz`,
+`results/md_classic.json`, `results/md_analisis.json`, `results/log_md_openmm.txt`; figuras en `figures/md/`.
+
+Referencia: 30 corridas "mixed"; candidatos de 5 corridas; árbitro: 5 corridas "double". Bug: término n=2 de la torsión φ
+(C-N-CA-C) copiado como 0.72 kcal/mol en vez de 0.27 (dígitos transpuestos).
+
+| Candidato | Test clásico (fuerzas, allclose 1e-2) | GPULint | Árbitro double |
+|---|---|---|---|
+| single | PASA (error 0.0) | PASA (0/5) | PASA (0/5) |
+| bug torsión φ | **FALLA** (error máx. 31.9 y 49.8 kJ/mol/nm) | PASA (0/5) | PASA (0/5) |
+| double | PASA (error máx. 0.030) | PASA (0/5) | — |
+
+**Lectura honesta: GPULint no detecta el bug acá, y el test clásico sí.** Con 150 ps por corrida las poblaciones fluctúan
+mucho (C7eq 0.69 ± 0.20 en la referencia; el bug da 0.70), C7ax no se visita nunca (0 en todas las corridas) y 1 de las 30
+referencias queda fuera de sus propias bandas. Para que las poblaciones sean un invariante útil harían falta corridas de
+ns, que no entraron en el tiempo. El cambio de la torsión es grande en fuerzas pero chico en la distribución (φ, ψ) a 150 ps.

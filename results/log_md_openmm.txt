@@ -1,0 +1,92 @@
+ref         seed=  0    150 ns/día  Epot=  -77.28  T=302.11  (   94 s)
+ref         seed=  1    151 ns/día  Epot=  -80.58  T=292.07  (   94 s)
+ref         seed=  2    151 ns/día  Epot=  -74.98  T=306.43  (   94 s)
+ref         seed=  3    151 ns/día  Epot=  -76.77  T=301.55  (   94 s)
+ref         seed=  4    151 ns/día  Epot=  -80.68  T=299.86  (   94 s)
+ref         seed=  5    151 ns/día  Epot=  -80.69  T=300.72  (   94 s)
+ref         seed=  6    151 ns/día  Epot=  -77.23  T=301.30  (  187 s)
+ref         seed=  7    151 ns/día  Epot=  -80.08  T=299.81  (  187 s)
+ref         seed=  8    151 ns/día  Epot=  -78.11  T=295.10  (  188 s)
+ref         seed=  9    151 ns/día  Epot=  -78.91  T=298.45  (  188 s)
+ref         seed= 10    151 ns/día  Epot=  -76.50  T=301.81  (  188 s)
+ref         seed= 11    151 ns/día  Epot=  -82.28  T=293.69  (  188 s)
+ref         seed= 12    149 ns/día  Epot=  -81.03  T=297.73  (  281 s)
+ref         seed= 13    150 ns/día  Epot=  -75.59  T=303.87  (  281 s)
+ref         seed= 14    149 ns/día  Epot=  -79.70  T=294.49  (  281 s)
+ref         seed= 15    150 ns/día  Epot=  -77.96  T=298.01  (  282 s)
+ref         seed= 16    150 ns/día  Epot=  -77.77  T=313.08  (  282 s)
+ref         seed= 17    149 ns/día  Epot=  -80.12  T=299.66  (  282 s)
+ref         seed= 18    151 ns/día  Epot=  -78.40  T=299.38  (  373 s)
+ref         seed= 19    152 ns/día  Epot=  -78.41  T=294.14  (  373 s)
+ref         seed= 20    150 ns/día  Epot=  -80.90  T=299.98  (  374 s)
+ref         seed= 21    151 ns/día  Epot=  -76.42  T=315.77  (  374 s)
+ref         seed= 22    152 ns/día  Epot=  -79.40  T=302.59  (  374 s)
+ref         seed= 23    152 ns/día  Epot=  -78.77  T=306.98  (  375 s)
+ref         seed= 24    153 ns/día  Epot=  -79.46  T=296.99  (  465 s)
+ref         seed= 25    153 ns/día  Epot=  -77.99  T=298.44  (  465 s)
+ref         seed= 26    152 ns/día  Epot=  -78.76  T=300.61  (  467 s)
+ref         seed= 27    153 ns/día  Epot=  -80.85  T=294.91  (  467 s)
+ref         seed= 28    152 ns/día  Epot=  -79.33  T=291.20  (  467 s)
+ref         seed= 29    153 ns/día  Epot=  -80.56  T=302.43  (  467 s)
+single      seed=100    143 ns/día  Epot=  -76.56  T=297.17  (  566 s)
+single      seed=101    143 ns/día  Epot=  -80.46  T=293.14  (  566 s)
+single      seed=102    142 ns/día  Epot=  -80.81  T=294.38  (  566 s)
+single      seed=103    143 ns/día  Epot=  -77.32  T=312.32  (  566 s)
+single      seed=104    143 ns/día  Epot=  -78.69  T=301.57  (  566 s)
+bug:phi_k2  seed=200    140 ns/día  Epot=  -77.57  T=297.03  (  566 s)
+bug:phi_k2  seed=201    165 ns/día  Epot=  -77.54  T=305.85  (  651 s)
+bug:phi_k2  seed=202    164 ns/día  Epot=  -78.93  T=301.78  (  651 s)
+bug:phi_k2  seed=203    165 ns/día  Epot=  -78.61  T=300.71  (  651 s)
+bug:phi_k2  seed=204    166 ns/día  Epot=  -78.25  T=299.15  (  651 s)
+double      seed=300     67 ns/día  Epot=  -78.25  T=296.85  (  777 s)
+double      seed=301     67 ns/día  Epot=  -77.72  T=302.15  (  777 s)
+double      seed=302     86 ns/día  Epot=  -78.19  T=299.74  (  812 s)
+double      seed=303     86 ns/día  Epot=  -79.09  T=299.61  (  812 s)
+double      seed=304     86 ns/día  Epot=  -79.82  T=293.07  (  812 s)
+{
+ "single": {
+  "states": {
+   "minimizada": {
+    "max_abs_err": 0.0,
+    "max_abs_ref": 43.588563952594995,
+    "passed": true
+   },
+   "t=20ps": {
+    "max_abs_err": 0.0,
+    "max_abs_ref": 3796.338694870472,
+    "passed": true
+   }
+  },
+  "passed": true
+ },
+ "bug:phi_k2": {
+  "states": {
+   "minimizada": {
+    "max_abs_err": 31.932331085205078,
+    "max_abs_ref": 43.588563952594995,
+    "passed": false
+   },
+   "t=20ps": {
+    "max_abs_err": 49.774702072143555,
+    "max_abs_ref": 3796.338694870472,
+    "passed": false
+   }
+  },
+  "passed": false
+ },
+ "double": {
+  "states": {
+   "minimizada": {
+    "max_abs_err": 0.013400783063843846,
+    "max_abs_ref": 43.588563952594995,
+    "passed": true
+   },
+   "t=20ps": {
+    "max_abs_err": 0.030285783344879746,
+    "max_abs_ref": 3796.338694870472,
+    "passed": true
+   }
+  },
+  "passed": true
+ }
+}

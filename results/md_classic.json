@@ -1,0 +1,47 @@
+{
+ "single": {
+  "states": {
+   "minimizada": {
+    "max_abs_err": 0.0,
+    "max_abs_ref": 43.588563952594995,
+    "passed": true
+   },
+   "t=20ps": {
+    "max_abs_err": 0.0,
+    "max_abs_ref": 3796.338694870472,
+    "passed": true
+   }
+  },
+  "passed": true
+ },
+ "bug:phi_k2": {
+  "states": {
+   "minimizada": {
+    "max_abs_err": 31.932331085205078,
+    "max_abs_ref": 43.588563952594995,
+    "passed": false
+   },
+   "t=20ps": {
+    "max_abs_err": 49.774702072143555,
+    "max_abs_ref": 3796.338694870472,
+    "passed": false
+   }
+  },
+  "passed": false
+ },
+ "double": {
+  "states": {
+   "minimizada": {
+    "max_abs_err": 0.013400783063843846,
+    "max_abs_ref": 43.588563952594995,
+    "passed": true
+   },
+   "t=20ps": {
+    "max_abs_err": 0.030285783344879746,
+    "max_abs_ref": 3796.338694870472,
+    "passed": true
+   }
+  },
+  "passed": true
+ }
+}
