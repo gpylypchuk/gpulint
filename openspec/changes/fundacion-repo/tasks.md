@@ -2,7 +2,7 @@
 
 ## 1. Reglas de versionado
 
-- [ ] 1.1 Crear `.gitignore` con las reglas de `../kernelcop` más `.DS_Store`, y verificar con `git check-ignore` que `.venv/`, `__pycache__/`, `.pytest_cache/`, `results/x.pt` y `results/cache/` quedan ignorados
+- [x] 1.1 Crear `.gitignore` con las reglas de `../kernelcop` más `.DS_Store`, y verificar con `git check-ignore` que `.venv/`, `__pycache__/`, `.pytest_cache/`, `results/x.pt` y `results/cache/` quedan ignorados
 
 ## 2. Dependencias
 
