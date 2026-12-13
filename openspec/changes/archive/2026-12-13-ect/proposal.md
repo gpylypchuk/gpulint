@@ -2,7 +2,7 @@
 
 ## Why
 
-El ECT (Ensemble Consistency Test) es el aporte central de KernelCop: decide si un candidato es indistinguible de la
+El ECT (Ensemble Consistency Test) es el aporte central de GPULint: decide si un candidato es indistinguible de la
 variabilidad natural de corridas honestas. Usa la simulación (bloque b) y los invariantes (bloque c), y lo necesitan
 el árbitro, el backend CUDA, fp16 correcto y el CLI.
 

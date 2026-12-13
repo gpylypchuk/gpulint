@@ -4,7 +4,7 @@
 
 El ECT dice si un candidato es indistinguible de la referencia fp32, pero no si la referencia fp32 es correcta. El
 árbitro fp64 (mismo kernel con almacenamiento y cómputo fp64, mismo dt) da una verdad independiente: los veredictos de
-KernelCop se contrastan contra bandas construidas con 30 corridas fp64 (RESULTS.md, secciones 5 y 6).
+GPULint se contrastan contra bandas construidas con 30 corridas fp64 (RESULTS.md, secciones 5 y 6).
 
 ## What Changes
 

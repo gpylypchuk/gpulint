@@ -2,7 +2,7 @@
 
 ## Why
 
-KernelCop no compara coordenadas: compara invariantes del comportamiento. El ECT (bloque d), el árbitro y el CLI
+GPULint no compara coordenadas: compara invariantes del comportamiento. El ECT (bloque d), el árbitro y el CLI
 necesitan los tres invariantes de `../kernelcop/invariants/`: singularidades de fase (topología), frecuencia
 dominante (período de rotación) y distancia W1 entre distribuciones de u.
 
@@ -18,7 +18,7 @@ dominante (período de rotación) y distancia W1 entre distribuciones de u.
 ## Capabilities
 
 ### New Capabilities
-- `invariantes-comportamiento`: cálculo de los invariantes que KernelCop compara entre corridas (singularidades de
+- `invariantes-comportamiento`: cálculo de los invariantes que GPULint compara entre corridas (singularidades de
   fase, frecuencia dominante, W1).
 
 ### Modified Capabilities

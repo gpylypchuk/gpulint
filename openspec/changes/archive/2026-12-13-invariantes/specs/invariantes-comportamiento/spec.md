@@ -3,7 +3,7 @@
 ## Purpose
 
 Calcular los invariantes del comportamiento de una simulación (topología de espirales, frecuencia de rotación y
-distribución del estado) que KernelCop compara contra un ensamble de corridas honestas.
+distribución del estado) que GPULint compara contra un ensamble de corridas honestas.
 
 ## ADDED Requirements
 

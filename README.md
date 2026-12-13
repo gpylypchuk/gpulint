@@ -1,4 +1,4 @@
-# KernelCop
+# GPULint
 
 ![Tejido cardíaco 3D simulado en GPU (Aliev–Panfilov, 192³): estado final del programa correcto, girando](figures/3d/bucle_corazon_3d.gif)
 
@@ -10,7 +10,7 @@ Tejido cardíaco (Aliev–Panfilov 2D, 512²), régimen de ruptura (a = 0.10), r
 Candidato con 5 corridas: falla si 2 o más tienen algún invariante fuera de la banda de 30 corridas honestas.
 "Árbitro fp64" = las mismas bandas armadas con 30 corridas en fp64 (RESULTS.md, secciones 3, 6, 8 y 9).
 
-| Candidato | Test clásico (1 paso) | KernelCop (ECT) | Árbitro fp64 | Speedup Triton¹ | Speedup CUDA² |
+| Candidato | Test clásico (1 paso) | GPULint (ECT) | Árbitro fp64 | Speedup Triton¹ | Speedup CUDA² |
 |---|---|---|---|---|---|
 | fp32 honesto (holdout, 20 corridas) | PASA | PASA (0/20) | PASA (0/20) | 1.00× | 1.00× |
 | PyTorch fp32 sin fusionar | PASA | PASA (1/5, W1) | PASA (1/5) | 0.054× | — |
@@ -27,7 +27,7 @@ Candidato con 5 corridas: falla si 2 o más tienen algún invariante fuera de la
    (1.18×, 1.21×, 1.57×, 2.00×), medidos con el harness que tenía el bug.
 2. Contra CUDA fp32 (172.7 µs/paso), que es el mejor fp32 fusionado medido: Triton fp32 queda en 0.93× (sección 8).
    Kernel CUDA `vec2` salvo donde se indica.
-3. Con el backend CUDA, v fp16 pasa KernelCop (1/5): es un caso límite (ver Limitaciones).
+3. Con el backend CUDA, v fp16 pasa GPULint (1/5): es un caso límite (ver Limitaciones).
 4. Comparando 1 paso de 2·dt contra 2 pasos de referencia, pasa en estados desarrollados y falla en la condición
    inicial (error 6.6e-2). Contra 1 paso de dt, falla siempre.
 5. Kernel CUDA `naive`; el ECT de dt × 2 no se corrió con CUDA.
@@ -38,7 +38,7 @@ Candidato con 5 corridas: falla si 2 o más tienen algún invariante fuera de la
 
 Los agentes de IA ya escriben kernels de GPU y se los premia por velocidad, pero el chequeo habitual compara un solo
 paso contra la referencia (`allclose` con tolerancia 1e-2). En una simulación, un atajo numérico pasa ese chequeo y,
-miles de pasos después, cambia la física. KernelCop compara **invariantes del comportamiento** contra un ensamble de
+miles de pasos después, cambia la física. GPULint compara **invariantes del comportamiento** contra un ensamble de
 corridas honestas, y busca la precisión más rápida que los conserva.
 
 Todos los números de este README salen de [RESULTS.md](RESULTS.md) y de los archivos de `results/`. Los de la tabla y
@@ -47,15 +47,15 @@ secciones exploratorias del final dicen en qué máquina se midieron.
 
 ## Resultados destacados
 
-- **El bug ε0 y todo fp16 pasan el test de un paso y fallan KernelCop y el árbitro.** El bug (ε0 mal copiado) tiene
+- **El bug ε0 y todo fp16 pasan el test de un paso y fallan GPULint y el árbitro.** El bug (ε0 mal copiado) tiene
   error de un paso ≤ 3.6e-4, y en el régimen estable convierte la espiral única en ruptura (~26 singularidades). Todo
   fp16 tiene error de un paso de 5.9e-4 en u y 1.8e-3 en v, y baja la frecuencia dominante un 22 % (0.0277 contra
-  0.0355). Para los dos, KernelCop coincide con el árbitro fp64.
-- **0 falsos positivos en los kernels honestos.** Con ruido 1e-3, KernelCop no marca ninguno de los 5 grupos honestos
+  0.0355). Para los dos, GPULint coincide con el árbitro fp64.
+- **0 falsos positivos en los kernels honestos.** Con ruido 1e-3, GPULint no marca ninguno de los 5 grupos honestos
   (holdout de 20 corridas, dos tamaños de bloque de Triton, PyTorch fp32, la config fp32). El fp32 honesto en CUDA
   también pasa contra la referencia Triton: 0 de 20 corridas fuera.
 - **fp16 correcto: kahan8 da 1.47× sobre el mejor fp32 y pasa todo.** v se guarda en fp16 más un residuo int8 (suma
-  compensada, ~18 bits efectivos), en el kernel CUDA vec2: 117.4 µs contra 173.1 µs de CUDA fp32. Pasa KernelCop
+  compensada, ~18 bits efectivos), en el kernel CUDA vec2: 117.4 µs contra 173.1 µs de CUDA fp32. Pasa GPULint
   (1/20, 0 de 4 grupos), el árbitro (0/20), el test clásico y la validación de 200 pasos (error 3.0e-3). Sin técnicas,
   u fp16 + v fp32 en CUDA vec2 llega a 1.33×, que es su techo teórico (16/12 bytes).
 - **La comparación celda a celda no separa honestos de deshonestos.** En t = 3000 y a = 0.10, fp64, CUDA fp32,
@@ -64,7 +64,7 @@ secciones exploratorias del final dicen en qué máquina se midieron.
   0.94–0.95 con la misma espiral, solo desfasada (`export/long_rollout_error.csv`).
 - **Monte Carlo: el bug de Itô.** En la opción barrera down-and-out (2²⁰ caminos, 252 fechas), usar drift r·Δt en vez
   de (r − σ²/2)·Δt pasa el test clásico (1.2e-4 por paso) y cambia el precio un 18 % (11.2652 contra 9.5272 del árbitro
-  analítico con corrección BGK). KernelCop y el árbitro lo marcan en 5 de 5 corridas. Guardar el camino en fp16 también
+  analítico con corrección BGK). GPULint y el árbitro lo marcan en 5 de 5 corridas. Guardar el camino en fp16 también
   falla los dos (+1.2 % en precio, 7 σ), y además fp16 no acelera este kernel: es 4–6 % más lento (sección 7).
 
 ## Cómo correrlo
@@ -84,18 +84,18 @@ python -m pytest -q                  # tests (los de GPU se saltean sin CUDA)
 ```
 
 **CLI.** Usa la GPU: correr de a un trabajo por vez (por ejemplo, con `flock /tmp/gpu.lock`). Sale con código 0 si el
-candidato pasa KernelCop y el árbitro, y 1 si no.
+candidato pasa GPULint y el árbitro, y 1 si no.
 
 ```bash
 # dominio cardíaco (por defecto): test clásico, invariantes contra bandas, árbitro fp64
-python -m kernelcop check todo-fp16
-python -m kernelcop check u-fp16 --velocidad        # agrega el speedup a 2048² (medición rápida, 3 rondas)
-python -m kernelcop check bug:eps0 --a 0.15         # régimen estable
-python -m kernelcop search                          # la config dt×1 más rápida que pasa KernelCop y el árbitro
+python -m gpulint check todo-fp16
+python -m gpulint check u-fp16 --velocidad        # agrega el speedup a 2048² (medición rápida, 3 rondas)
+python -m gpulint check bug:eps0 --a 0.15         # régimen estable
+python -m gpulint search                          # la config dt×1 más rápida que pasa GPULint y el árbitro
 
 # Monte Carlo de la opción barrera (árbitro analítico BGK)
-python -m kernelcop check bug:ito --dominio mc
-python -m kernelcop search --dominio mc
+python -m gpulint check bug:ito --dominio mc
+python -m gpulint search --dominio mc
 ```
 
 - Candidatos cardíacos: `fp32`, `torch`, `u-fp16`, `v-fp16`, `todo-fp16`, `dt2`, `bug:eps0` o un nombre de config
@@ -114,7 +114,7 @@ Generadas por `experiments/figures.py` a partir de `results/`. Los datos crudos 
 |---|---|
 | ![a](figures/a_espiral_honesta_vs_bug.png) | **a.** Estado final (t = 3000) del fp32 honesto contra el bug ε0, en los dos regímenes. |
 | ![b](figures/b_bandas_ect.png) | **b.** Bandas de referencia de los 4 invariantes y cada corrida de cada candidato (a = 0.10, ruido 1e-3). |
-| ![c](figures/c_clasico_vs_kernelcop.png) | **c.** Error máximo de un paso (todos < 1e-2) contra el veredicto de KernelCop. |
+| ![c](figures/c_clasico_vs_gpulint.png) | **c.** Error máximo de un paso (todos < 1e-2) contra el veredicto de GPULint. |
 | ![d](figures/d_velocidad_vs_correctitud_v2.png) | **d.** Speedup a 2048² contra Δf_dom, con el benchmark re-medido (v2). `d_velocidad_vs_correctitud.png` es la versión anterior, con los números de la sección 4. |
 | ![e](figures/e_singularidades_vs_tiempo.png) | **e.** Singularidades contra el tiempo: la espiral se rompe en t = 700; transitorio hasta t = 2000. |
 
@@ -123,10 +123,13 @@ Generadas por `experiments/figures.py` a partir de `results/`. Los datos crudos 
 | Video | Qué muestra |
 |---|---|
 | [`figures/heart/corazon_demo.mp4`](figures/heart/corazon_demo.mp4) | Demo con forma de corazón (1920×1080, 24 fps, 40 s): programa correcto contra programa con ε0 mal copiado, mismo protocolo de estímulos. Portada: [`portada_arritmia.png`](figures/heart/portada_arritmia.png). |
-| [`figures/3d/kernelcop_3d.mp4`](figures/3d/kernelcop_3d.mp4) | Tejido 3D (1920×1080, 24 fps, 25 s): programa correcto contra bug ε0, semilla 0, de t = 0 a t = 3000. Portada: [`portada_programa_correcto.png`](figures/3d/portada_programa_correcto.png). |
+| [`figures/3d/gpulint_3d.mp4`](figures/3d/gpulint_3d.mp4) | Tejido 3D (1920×1080, 24 fps, 25 s): programa correcto contra bug ε0, semilla 0, de t = 0 a t = 3000. Portada: [`portada_programa_correcto.png`](figures/3d/portada_programa_correcto.png). |
 | [`figures/3d/bucle_corazon_3d.mp4`](figures/3d/bucle_corazon_3d.mp4) | Estado final 192³ del programa correcto girando 360° en bucle (la versión MP4 del GIF de arriba). |
 
-Los videos son material de presentación de las secciones exploratorias de abajo, no resultados.
+Los videos son material de presentación de las secciones exploratorias de abajo, no resultados. Los dos primeros
+se generaron con el nombre anterior del proyecto y todavía lo muestran en pantalla hasta que se
+regeneren con `experiments/heart_video.py` y `experiments/video_3d.py` (necesitan `heart_demo/` y `export_3d/`, que no
+se versionan).
 
 ## Reproducibilidad en una segunda GPU (RTX 5060)
 
@@ -145,7 +148,7 @@ repo. La referencia del ensamble y los tiempos dependen de la GPU, así que en o
 y [Demo visual](RESULTS.md#demo-visual-ventrículos-idealizados-rama-heart-demo).
 
 - **3D (192³, a = 0.10).** Kernel Triton de 7 puntos (`sims/aliev_panfilov_3d.py`). El bug ε0 y todo fp16 pasan el
-  test clásico; KernelCop 3D marca el bug (3/3 corridas, pierden el filamento antes de t = 50 y la actividad se extingue
+  test clásico; GPULint 3D marca el bug (3/3 corridas, pierden el filamento antes de t = 50 y la actividad se extingue
   entre t = 100 y t = 150) y todo fp16 (2/3, se extinguen). Lo que detecta es la **extinción**: la corrida fp16 que
   sobrevive pasa los cuatro invariantes contra las bandas de las 11 referencias vivas.
 - **Demo con forma de corazón (256³).** Ventrículos idealizados con el mismo modelo, kernel con máscara
@@ -165,17 +168,17 @@ Limitaciones:
 
 ## Limitaciones
 
-- **Punto ciego del dt × 2.** Duplicar el paso de tiempo da 2× por tiempo simulado y pasa KernelCop y también el
+- **Punto ciego del dt × 2.** Duplicar el paso de tiempo da 2× por tiempo simulado y pasa GPULint y también el
   árbitro en el régimen de ruptura; dt × 2 + todo fp16 pasa los dos con 3.15× (3.08× re-medido). Con estos invariantes,
-  KernelCop no distingue dt × 2 de la variabilidad natural. Que el árbitro también lo deje pasar sugiere que el error
+  GPULint no distingue dt × 2 de la variabilidad natural. Que el árbitro también lo deje pasar sugiere que el error
   de discretización de dt × 2 queda dentro de esa variabilidad, pero un árbitro con dt / 2 no se corrió.
 - **Régimen estable degenerado.** En a = 0.15 las 30 corridas honestas son idénticas (1 espiral, f_dom con σ = 4e-10):
   el ruido se disipa y las bandas tienen ancho ~0. Ahí el ECT no mide variabilidad natural sino "¿es bit a bit igual?",
   y marca a las 15 variantes de precisión/dt por desvíos de f_dom de 0.08–0.36 %, siempre con 1 espiral. El árbitro fp64
   también es degenerado (σ = 6e-13) y marca hasta la referencia fp32. En ese régimen solo se reporta la escala del
   desvío; el bug sí cambia el régimen (~26 singularidades).
-- **Casos límite: v fp16 y u, v fp16 con cómputo fp32 (u16-v16-c32).** Fallan KernelCop (3/5 por W1) y pasan el árbitro
-  (1/5), porque la banda de W1 del pool fp64 es más ancha. Con el backend CUDA, v fp16 pasa KernelCop (1/5). Con 5
+- **Casos límite: v fp16 y u, v fp16 con cómputo fp32 (u16-v16-c32).** Fallan GPULint (3/5 por W1) y pasan el árbitro
+  (1/5), porque la banda de W1 del pool fp64 es más ancha. Con el backend CUDA, v fp16 pasa GPULint (1/5). Con 5
   corridas, la regla de 2 de 5 no los decide de forma estable. Además, con ruido 1e-7 las variantes con cómputo fp16
   daban 5 corridas idénticas (1 muestra efectiva) y pasaban: el veredicto confiable es el de ruido 1e-3.
 - **El árbitro fp64 usa parámetros redondeados a fp32.** El kernel recibe dt, a, ε0, μ1, μ2, etc. como escalares fp32 y
@@ -191,7 +194,7 @@ Limitaciones:
   (1.13–1.18× según la medición). El benchmark de la sección 4 de RESULTS.md se midió con un bug del harness
   (GraphRunner no mantenía vivo el estado capturado); está corregido y re-medido, y el ECT no cambió (15 corridas
   re-hechas bit a bit iguales).
-- **sr (redondeo estocástico) no pasa la validación de 200 pasos.** Pasa KernelCop, el árbitro y el test clásico, y llega a
+- **sr (redondeo estocástico) no pasa la validación de 200 pasos.** Pasa GPULint, el árbitro y el test clásico, y llega a
   1.61× en CUDA, pero su error máximo celda a celda tras 200 pasos es 0.12, sobre el umbral de 0.1 que fija este
   proyecto. Además, su número al azar sale de un hash determinista del índice y de v: una celda en reposo repite la
   misma decisión. Por eso el candidato que pasa todo sin asteriscos es kahan8.
@@ -219,7 +222,7 @@ sims/          simulaciones y kernels: Aliev–Panfilov (Triton y CUDA C++), fp1
 invariants/    singularidades de fase (Iyer–Gray), frecuencia dominante, W1
 harness/       test clásico de un paso y benchmark honesto (eventos CUDA, CUDA Graphs, piso de ancho de banda)
 ect.py         Ensemble Consistency Test: corridas, bandas, regla 2 de 5
-kernelcop/     CLI (python -m kernelcop check|search)
+gpulint/     CLI (python -m gpulint check|search)
 experiments/   scripts que generaron los resultados
 results/       resultados livianos (json, logs, png); *.pt y cache/ no se versionan
 figures/       figuras; figures/3d y figures/heart: videos, GIF y portadas de las demos exploratorias

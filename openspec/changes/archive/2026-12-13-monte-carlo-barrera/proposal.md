@@ -2,7 +2,7 @@
 
 ## Why
 
-KernelCop es un método genérico: cualquier simulación con invariantes medibles. El segundo dominio, Monte Carlo de una
+GPULint es un método genérico: cualquier simulación con invariantes medibles. El segundo dominio, Monte Carlo de una
 opción barrera down-and-out, lo muestra con una referencia analítica sólida (Broadie–Glasserman–Kou) como árbitro
 independiente (RESULTS.md, sección 7).
 
@@ -13,7 +13,7 @@ independiente (RESULTS.md, sección 7).
   máscara de "vivo", `MCRunner`/`run_mc`, un paso del camino y su referencia PyTorch (test clásico), y el árbitro
   analítico (`bs_call`, `down_and_out_call`, `hit_probability`, `analytic_bgk`). Único cambio: import de Triton vía
   `sims._triton`.
-- `experiments/mc_kernelcop.py` y sus resultados (`results/mc.json`, `results/log_mc.txt`).
+- `experiments/mc_gpulint.py` y sus resultados (`results/mc.json`, `results/log_mc.txt`).
 - Tests nuevos: kernel en GPU y árbitro y trazabilidad en CPU. Los tests analíticos del original están en
   `tests/test_cli_mc.py`, que importa el CLI; se copian enteros en el bloque j.
 

@@ -51,5 +51,5 @@ Las cifras del Monte Carlo que cita la documentación MUST coincidir con `result
 
 #### Scenario: Veredictos y referencia
 - **WHEN** se leen los resultados guardados
-- **THEN** la referencia fp32 da 9.5227 ± 0.0166 y 0.62466 ± 0.00045, el camino fp16 y el bug fallan KernelCop y el
+- **THEN** la referencia fp32 da 9.5227 ± 0.0166 y 0.62466 ± 0.00045, el camino fp16 y el bug fallan GPULint y el
   árbitro 5/5, el acumulador fp16 pasa los dos, y el control fp64 da 9.5329 ± 0.0113

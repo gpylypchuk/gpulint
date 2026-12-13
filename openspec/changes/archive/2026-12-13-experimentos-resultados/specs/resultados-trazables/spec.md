@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Que cada cifra publicada de KernelCop se pueda rastrear a un archivo versionado y recalcular con el código migrado,
+Que cada cifra publicada de GPULint se pueda rastrear a un archivo versionado y recalcular con el código migrado,
 sin re-correr simulaciones.
 
 ## ADDED Requirements
@@ -24,7 +24,7 @@ regla del ECT y coincidir con `export/ect_bands.csv` dentro del redondeo del CSV
 - **THEN** cada límite coincide con el guardado con error relativo < 1e-5
 
 ### Requirement: Veredictos recalculables
-Los invariantes fuera de banda de cada corrida y el veredicto de KernelCop de cada candidato SHALL coincidir con los
+Los invariantes fuera de banda de cada corrida y el veredicto de GPULint de cada candidato SHALL coincidir con los
 guardados en `export/ect_runs.csv` y `export/verdicts.csv` al recalcularlos con la regla 2 de 5 (holdout en grupos de
 5).
 

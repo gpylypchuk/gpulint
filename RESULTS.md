@@ -1,4 +1,4 @@
-# KernelCop — resultados medidos
+# GPULint — resultados medidos
 
 RTX 2060 Super (WSL2), torch 2.6.0+cu124, Triton 3.2.0. Todos los números salen de scripts en
 `experiments/` y de archivos en `results/`; nada está estimado a mano.
@@ -7,15 +7,15 @@ RTX 2060 Super (WSL2), torch 2.6.0+cu124, Triton 3.2.0. Todos los números salen
 
 **Resultado principal:** el cómputo en fp16 y un bug plantado (ε0 mal copiado) pasan el test clásico de
 un paso (`allclose` 1e-2), pero cambian la dinámica de largo plazo: el cómputo fp16 baja la frecuencia dominante
-22 % en el régimen de ruptura y el bug convierte la espiral estable en ruptura. KernelCop marca a los dos, en
+22 % en el régimen de ruptura y el bug convierte la espiral estable en ruptura. GPULint marca a los dos, en
 coincidencia con un árbitro fp64, y no marca a ningún grupo honesto. Pero no todo es tan limpio: dt×2 (2× por
-tiempo simulado) pasa KernelCop y también el árbitro, y en dos variantes de almacenamiento fp16 KernelCop y el
+tiempo simulado) pasa GPULint y también el árbitro, y en dos variantes de almacenamiento fp16 GPULint y el
 árbitro no coinciden.
 
 Régimen de ruptura (a=0.10), ruido 1e-3 (sección 6). Speedup a 2048² contra Triton fp32 fusionado (sección 4),
 por tiempo simulado:
 
-| Candidato | Verdad (árbitro fp64) | Test clásico (1 paso) | KernelCop (ECT) | Speedup medido |
+| Candidato | Verdad (árbitro fp64) | Test clásico (1 paso) | GPULint (ECT) | Speedup medido |
 |---|---|---|---|---|
 | Triton fp32 (base) | PASA | PASA | PASA (holdout 0/20) | 1.00× |
 | PyTorch fp32 sin fusionar | PASA | PASA | PASA | 0.055× |
@@ -27,14 +27,14 @@ por tiempo simulado:
 
 \*\* comparando 1 paso de 2·dt contra 2 pasos de referencia; contra 1 paso de dt falla siempre.
 
-- La variante más rápida con dt×1 que pasa KernelCop y el árbitro es **u fp16 + v fp32: 1.18×** (techo
+- La variante más rápida con dt×1 que pasa GPULint y el árbitro es **u fp16 + v fp32: 1.18×** (techo
   teórico 1.33×). Todo fp16 llega a 1.57× pero falla.
-- dt×2 + todo fp16 pasa ambos chequeos con 3.15× por tiempo simulado. Con estos invariantes, KernelCop no
+- dt×2 + todo fp16 pasa ambos chequeos con 3.15× por tiempo simulado. Con estos invariantes, GPULint no
   distingue dt×2 de la variabilidad natural en el régimen de ruptura.
 - En el régimen estable (a=0.15) todas las corridas honestas son bit a bit iguales, así que las bandas tienen
   ancho ~0. Ahí solo se puede reportar el desvío: fp32 está a ~1e-8 de fp64, y fp16 y dt×2 están a 0.08–0.36 %
   en f_dom, siempre con 1 espiral. El bug sí cambia el régimen (~26 singularidades).
-- Con ruido 1e-7 (secciones 2–3) el cómputo fp16 pasaba KernelCop, pero sus 5 corridas eran idénticas.
+- Con ruido 1e-7 (secciones 2–3) el cómputo fp16 pasaba GPULint, pero sus 5 corridas eran idénticas.
   El veredicto confiable es el de ruido 1e-3.
 
 ## 1. Simulación calibrada
@@ -58,7 +58,7 @@ alrededor de ~70 hacia t≈1500. Transitorio elegido: T=2000 u.t. (100 000 pasos
 ![snapshots](results/calib_snapshots.png)
 ![serie](results/calib_ps_series.png)
 
-## 2. Test clásico y KernelCop (ECT)
+## 2. Test clásico y GPULint (ECT)
 
 ### 2.1 Test clásico (1 paso, `allclose` rtol=atol=1e-2)
 
@@ -106,7 +106,7 @@ Lo reporto así, sin un piso elegido a mano; la columna Δf muestra qué tan chi
 **Otro detalle:** las variantes con cómputo fp16 dan las 5 corridas idénticas (el ruido de 1e-7 queda por
 debajo de la resolución de fp16 cerca de 0), así que su "ensamble de 5" es en la práctica 1 sola muestra.
 
-## 3. Candidatos: test clásico y KernelCop
+## 3. Candidatos: test clásico y GPULint
 
 ![candidatos](results/candidates_final.png)
 
@@ -144,7 +144,7 @@ precisión/dt solo falla u32-v16-c32-dt1; en a=0.15 fallan las 15 (todas por f_d
 
 ### Lectura honesta
 
-- **El bug plantado** pasa el test clásico (error ≤ 3.6e-4) y KernelCop lo atrapa en ambos regímenes con los
+- **El bug plantado** pasa el test clásico (error ≤ 3.6e-4) y GPULint lo atrapa en ambos regímenes con los
   4 invariantes; en a=0.15 convierte la espiral estable en ruptura (~26 singularidades). Es la demo más clara.
 - **La hipótesis de SPEC 3.3 ("fp16 rompe la dinámica") se confirma solo a medias.** Ninguna variante fp16
   cambia el régimen: en a=0.15 todas siguen con 1 espiral y la frecuencia se corre ≤ 0.36 %; en a=0.10 todo fp16
@@ -237,9 +237,9 @@ Lectura:
   almacenamiento da igual si se calcula en fp16).
 - **El mismo cómputo fp16 con dt×2 pasa** ambos chequeos. Es consistente con la hipótesis de absorción: con
   2·dt el incremento por paso es el doble y se pierde menos al redondear. Es una observación, no una prueba.
-- **Desacuerdo KernelCop vs. árbitro:** v fp16 y u16-v16-c32 fallan el ECT (3/5 por W1) y pasan contra las
+- **Desacuerdo GPULint vs. árbitro:** v fp16 y u16-v16-c32 fallan el ECT (3/5 por W1) y pasan contra las
   bandas fp64 (1/5), porque la banda de W1 del pool fp64 es más ancha. Son los casos dudosos de la tabla.
-- Honestos: 0 de 5 grupos marcados por KernelCop con ruido 1e-3 (el holdout pasa 0/20 corridas).
+- Honestos: 0 de 5 grupos marcados por GPULint con ruido 1e-3 (el holdout pasa 0/20 corridas).
 
 ## Figuras para el pitch
 
@@ -251,7 +251,7 @@ PNG a 200 dpi, fondo blanco. Pasa/falla se codifica con color **y** forma (● p
 |---|---|---|
 | `figures/a_espiral_honesta_vs_bug.png` | Estado final (t=3000) de fp32 honesto vs. bug ε0, a=0.15 (1 vs. 25 singularidades en esa corrida; la media de las 5 es 26.3) y a=0.10 (75 vs. 34) | `runs_a*.pt`, `runs_bug_a*.pt` |
 | `figures/b_bandas_ect.png` | Banda de referencia de los 4 invariantes y cada corrida de cada candidato (a=0.10, ruido 1e-3) | `runs_noise1e-3_a0.10.pt`, `ect_noise1e-3.json` |
-| `figures/c_clasico_vs_kernelcop.png` | Error máx. de 1 paso (todos < 1e-2, estados desarrollados) vs. veredicto de KernelCop | `classic_step1.json`, `classic_dt2.json`, `ect_noise1e-3.json` |
+| `figures/c_clasico_vs_gpulint.png` | Error máx. de 1 paso (todos < 1e-2, estados desarrollados) vs. veredicto de GPULint | `classic_step1.json`, `classic_dt2.json`, `ect_noise1e-3.json` |
 | `figures/d_velocidad_vs_correctitud.png` | Speedup a 2048² (por tiempo simulado) vs. Δf_dom, 16 configs + PyTorch; marca "u fp16 + v fp32: 1.18×" | `bench_2048.json`, `ect_noise1e-3.json` |
 | `figures/e_singularidades_vs_tiempo.png` | Singularidades vs. t: ruptura en t=700 (primer snapshot con > 1), transitorio hasta 2000 | `ps_series.json` |
 
@@ -260,7 +260,7 @@ falla allclose (sección 2.1). En (d) falta el bug ε0 porque su velocidad no se
 
 ## 7. Monte Carlo: opción barrera down-and-out
 
-Código: `sims/barrier_mc.py` (kernel Triton + fórmulas analíticas); experimento: `experiments/mc_kernelcop.py`
+Código: `sims/barrier_mc.py` (kernel Triton + fórmulas analíticas); experimento: `experiments/mc_gpulint.py`
 → `results/mc.json`, `results/log_mc.txt`. Parámetros de SPEC 4.1: S0=100, K=100, H=90, r=0.05, σ=0.25, T=1,
 m=252 fechas, 2^20 caminos por corrida.
 
@@ -277,14 +277,14 @@ el candidato falla si fallan ≥ 2 de 5. **Control independiente del árbitro:**
 caminos (otro generador): precio 9.5329 ± 0.0113 (IC 99 %), prob. de knock-out 0.62452 ± 0.00030. BGK cae dentro de
 los dos intervalos.
 
-**KernelCop:** 30 corridas fp32 (semillas 0–29) ⇒ bandas de `ect.make_bands` sobre (precio, prob. de knock-out):
+**GPULint:** 30 corridas fp32 (semillas 0–29) ⇒ bandas de `ect.make_bands` sobre (precio, prob. de knock-out):
 precio 9.5227 ± 0.0166 y prob. de knock-out 0.62466 ± 0.00045 (media ± σ entre corridas). Regla 2 de 5. La referencia
 fp32 contra el árbitro: 0/30 corridas fuera.
 
 **Test clásico:** 1 paso del camino sobre 2^20 valores x ~ ln S0 + 0.05·N(0,1), mismos Z, `allclose` rtol=atol=1e-2
 contra PyTorch fp32. El acumulador no interviene en un paso del camino.
 
-| Candidato | Verdad (árbitro BGK) | Test clásico (error máx.) | KernelCop (ECT) | Precio medio / P(knock-out) | Speedup medido |
+| Candidato | Verdad (árbitro BGK) | Test clásico (error máx.) | GPULint (ECT) | Precio medio / P(knock-out) | Speedup medido |
 |---|---|---|---|---|---|
 | fp32 honesto (holdout, 20) | PASA (1/20 corridas fuera, 0/4 grupos) | PASA (4.8e-7) | PASA (0/20) | 9.5145 / 0.62493 | 1.00× |
 | camino fp16 | **FALLA** (5/5: precio y P(KO)) | PASA (3.9e-3) | **FALLA** (5/5: precio y P(KO)) | 9.6416 / 0.61917 | 0.96× |
@@ -300,7 +300,7 @@ acumulador fp16 6.669 ms, todo fp16 6.765 ms, bug 6.399 ms. Sin piso de ancho de
 memoria (genera los Z en registros y escribe 3 valores por lane), así que está limitado por cómputo (Philox + exp).
 
 Lectura:
-- **El camino en fp16 pasa el test clásico y falla KernelCop y el árbitro.** Pero el sesgo es **+1.2 %** en precio
+- **El camino en fp16 pasa el test clásico y falla GPULint y el árbitro.** Pero el sesgo es **+1.2 %** en precio
   (9.64 vs. 9.52), no el −9 % de la prueba en NumPy de SPEC 4.3. Esa prueba hacía también la suma del incremento en
   fp16; acá el incremento se calcula en fp32 y solo se redondea el estado. Es una diferencia de diseño del kernel, no
   una contradicción. El sesgo es de 7 σ de la referencia (0.119 contra σ = 0.0166).
@@ -311,25 +311,25 @@ Lectura:
 
 ## CLI de demo
 
-Paquete `kernelcop/` (`__main__.py`, `cardiac.py`, `mc.py`, `ui.py`). Colores ANSI (se desactivan sin TTY o con
-`NO_COLOR`). Código de salida 0 si pasa KernelCop y el árbitro, 1 si no. Usa la GPU: correr de a uno
+Paquete `gpulint/` (`__main__.py`, `cardiac.py`, `mc.py`, `ui.py`). Colores ANSI (se desactivan sin TTY o con
+`NO_COLOR`). Código de salida 0 si pasa GPULint y el árbitro, 1 si no. Usa la GPU: correr de a uno
 (`flock /tmp/gpu.lock ...`).
 
 ```
-python -m kernelcop check <candidato> [--dominio cardiaco|mc] [--a 0.10] [--ruido 1e-3] [--corridas 5] [--velocidad]
-python -m kernelcop search [--dominio cardiaco|mc]
+python -m gpulint check <candidato> [--dominio cardiaco|mc] [--a 0.10] [--ruido 1e-3] [--corridas 5] [--velocidad]
+python -m gpulint search [--dominio cardiaco|mc]
 ```
 
 - **check (cardíaco):** test clásico de 1 paso sobre un estado desarrollado (t=2000), 5 corridas del candidato
   (semillas 400–404, las mismas de la sección 6), tabla por invariante con la banda y cada corrida (✓/✗), veredicto
-  de KernelCop, veredicto del árbitro fp64 (avisa si no coinciden) y, con `--velocidad`, speedup rápido a 2048²
+  de GPULint, veredicto del árbitro fp64 (avisa si no coinciden) y, con `--velocidad`, speedup rápido a 2048²
   (3 rondas). Candidatos: `fp32`, `torch`, `u-fp16`, `v-fp16`, `todo-fp16`, `dt2`, `bug:eps0` o cualquier nombre de
   config (`u16-v32-c32-dt1`...). La referencia (30 fp32 + 30 fp64) se cachea en `results/cache/`. Para a=0.10 y ruido
   1e-3 se arma con las corridas guardadas de la sección 6; para otros valores se corre una vez (algunos minutos).
 - **check (mc):** `fp32`, `camino-fp16`, `acumulador-fp16`, `todo-fp16`, `bug:ito`; la referencia de 30 corridas se
   corre en el momento (~1 s).
 - **search:** prueba las configuraciones con dt×1 (8 en el cardíaco, 4 en Monte Carlo), mide la velocidad intercalada
-  (3 rondas) y recomienda la más rápida que pasa KernelCop y el árbitro.
+  (3 rondas) y recomienda la más rápida que pasa GPULint y el árbitro.
 
 Prueba de punta a punta (salida guardada en esta sesión, no en `results/`):
 - `check todo-fp16`: 5/5 corridas fuera (f_dom y W1) ⇒ FALLA; árbitro 4/5 ⇒ FALLA. Valores por corrida idénticos a
@@ -337,10 +337,10 @@ Prueba de punta a punta (salida guardada en esta sesión, no en `results/`):
 - `check u-fp16 --velocidad`: 1/5 fuera ⇒ PASA; árbitro 0/5 ⇒ PASA; 1.16× en la medición rápida.
 - `search` (cardíaco) recomienda **u fp16 + v fp32**, con 1.14× en la medición rápida de 3 rondas (1.18× en el
   benchmark completo de la sección 4). Mayor speedup pero rechazadas: u,v fp16 con cómputo fp32 (1.60×; falla
-  KernelCop por W1 y pasa el árbitro) y todo fp16 (1.43×; fallan las dos).
+  GPULint por W1 y pasa el árbitro) y todo fp16 (1.43×; fallan las dos).
 - `search --dominio mc` recomienda **fp32** (1.00×): el acumulador fp16 pasa los dos chequeos pero es más lento
   (0.97×), y el camino fp16 falla los dos.
-- `check bug:ito --dominio mc`: el test clásico pasa (1.2e-4) y fallan KernelCop y el árbitro (5/5).
+- `check bug:ito --dominio mc`: el test clásico pasa (1.2e-4) y fallan GPULint y el árbitro (5/5).
 
 La velocidad del CLI es una medición rápida (3 rondas de 20 repeticiones). Las cifras para el pitch son las de la
 sección 4.
@@ -423,7 +423,7 @@ el kernel Triton (el backend CUDA no implementa fp64).
 **ECT CUDA (ruido 1e-3, a=0.10, variante naive)**, juzgado con las bandas de la **referencia Triton** (30 fp32) y del
 **árbitro fp64** (30), las mismas de la sección 6:
 
-| Candidato | CUDA: KernelCop | CUDA: árbitro | Triton: KernelCop (secc. 6) | Triton: árbitro | ¿Coinciden? |
+| Candidato | CUDA: GPULint | CUDA: árbitro | Triton: GPULint (secc. 6) | Triton: árbitro | ¿Coinciden? |
 |---|---|---|---|---|---|
 | fp32 honesto (holdout, 20) | PASA (0/20) | PASA (0/20) | PASA (0/20) | PASA (0/20) | sí |
 | u fp16 + v fp32 | PASA (0/5) | PASA (0/5) | PASA (1/5) | PASA (0/5) | sí |
@@ -433,7 +433,7 @@ el kernel Triton (el backend CUDA no implementa fp64).
 
 El fp32 CUDA honesto pasa contra la referencia del otro backend: 0 de 20 corridas fuera. En 4 de 5 candidatos los
 veredictos coinciden. El único que cambia es v fp16, el caso límite que ya estaba en desacuerdo con el árbitro
-(sección 6). Con 5 corridas, la regla de 2 de 5 no lo decide de forma estable: con CUDA el árbitro y KernelCop
+(sección 6). Con 5 corridas, la regla de 2 de 5 no lo decide de forma estable: con CUDA el árbitro y GPULint
 coinciden en PASA.
 
 **Benchmark 2048²** (misma metodología: CUDA Graph de 200 pasos, eventos, mediana de 30, 7 rondas intercaladas al azar,
@@ -479,7 +479,7 @@ mucho más que a CUDA: los rangos de CUDA son estrechos en todas las filas.
 
 Lectura:
 - **El número del pitch cambia de nuevo, y para bien:** con el kernel CUDA vec2, u fp16 + v fp32 llega a **1.33× contra el
-  mejor fp32 fusionado** (CUDA fp32), que es exactamente su techo teórico (16/12 bytes). Pasa KernelCop y el árbitro.
+  mejor fp32 fusionado** (CUDA fp32), que es exactamente su techo teórico (16/12 bytes). Pasa GPULint y el árbitro.
   En Triton el mismo candidato se queda en 1.10–1.18× porque el kernel Triton no satura el ancho de banda en fp16.
 - Todo fp16 en CUDA vec2 llega a 1.96× (techo 2×) y sigue fallando el ECT con los dos backends: la velocidad extra
   no lo vuelve correcto.
@@ -519,7 +519,7 @@ Controles (`results/fp16_tricks.json`):
 5 corridas por modo (semillas 400–404). Los modos que pasan ambos chequeos se re-prueban hasta 20 corridas
 (400–419, 4 grupos de 5; pasan si ningún grupo falla):
 
-| Modo | Backend | KernelCop | Árbitro fp64 | Singularidades (media) | f_dom (media) |
+| Modo | Backend | GPULint | Árbitro fp64 | Singularidades (media) | f_dom (media) |
 |---|---|---|---|---|---|
 | (ref. fp32 / fp64) | — | — | — | 69.8 / 70.7 | 0.0355 / 0.0355 |
 | rn | Triton | FALLA (3/5, W1) | PASA (1/5) | 64.4 | 0.0339 |
@@ -540,7 +540,7 @@ Controles (`results/fp16_tricks.json`):
 - **nullcline rompe la dinámica.** La primera divergencia aparece hacia t≈50: más tejido excitado que rn (34 % vs. 28 %
   de celdas con u > 0.5 en t=50; 88 % vs. 57 % en t=100). La actividad se extingue antes del transitorio (0
   singularidades, f_dom = 0). El paso individual es correcto (test clásico con 1.9e-3). No se investigó la causa a fondo.
-- **sr y la suma compensada (kahan16, kahan8) pasan KernelCop y el árbitro con 20 corridas**, en los dos backends
+- **sr y la suma compensada (kahan16, kahan8) pasan GPULint y el árbitro con 20 corridas**, en los dos backends
   donde se probaron. Eliminan el sesgo de rn: las singularidades vuelven a ~70–73 y f_dom a 0.0353–0.0360.
 
 **Benchmark 2048²** (CUDA Graph de 200 pasos, mediana de 30, 7 rondas intercaladas al azar; cada tabla es una corrida
@@ -575,7 +575,7 @@ documentada. Por eso cada speedup se calcula contra la base de su propia corrida
 
 **Veredicto de la sección (meta: superar 1.18× pasando ambos chequeos).**
 
-| Candidato | KernelCop | Árbitro fp64 | Test clásico | Validación 200 pasos | Speedup vs. mejor fp32 |
+| Candidato | GPULint | Árbitro fp64 | Test clásico | Validación 200 pasos | Speedup vs. mejor fp32 |
 |---|---|---|---|---|---|
 | CUDA vec2 **kahan8** (fp16 + residuo int8) | PASA (1/20) | PASA (0/20) | PASA | PASA (3.0e-3) | **1.47×** |
 | CUDA vec2 **sr** (redondeo estocástico) | PASA (0/20) | PASA (0/20) | PASA | **FALLA (0.12)** | **1.61×** |
@@ -586,11 +586,11 @@ documentada. Por eso cada speedup se calcula contra la base de su propia corrida
 \* Estimado con el cociente entre corridas (CUDA fp32 173.1 µs de la tabla CUDA); no es una medición intercalada.
 
 - **La meta se cumple.** kahan8 en CUDA vec2 llega a **1.47×** contra el mejor fp32 fusionado y pasa los cuatro chequeos.
-  sr en CUDA vec2 llega a **1.61×** y pasa KernelCop, el árbitro y el test clásico.
+  sr en CUDA vec2 llega a **1.61×** y pasa GPULint, el árbitro y el test clásico.
 - **sr no pasa la validación de 200 pasos del benchmark** (error máximo celda a celda 0.12, umbral 0.1). El redondeo
   estocástico es ruido de un ulp por paso. Ese ruido desplaza un poco los frentes de onda, y en el frente la diferencia
   celda a celda es grande, mientras que la estadística (lo que mide el ECT) queda igual. Es justamente el caso que
-  KernelCop quiere distinguir: un error celda a celda grande que no cambia la física. Aun así, la validación del
+  GPULint quiere distinguir: un error celda a celda grande que no cambia la física. Aun así, la validación del
   benchmark es un chequeo de cordura que fija este proyecto, y sr no lo pasa. **El candidato que pasa todo sin
   asteriscos es kahan8 (1.47×).**
 - sr cuesta un 6–19 % por paso respecto de rn (hash entero). kahan8 no llega al techo de 1.6× (16/10 B) en CUDA: queda
@@ -663,18 +663,18 @@ Bandas (`ect.make_bands`, floor 0) sobre las 12 referencias, apagada incluida:
 Por la corrida apagada, las bandas son enormes: solo una corrida muerta (fil_max = 0, f_dom = 0) queda fuera. La propia
 semilla 3 queda fuera (1/12).
 
-### Test clásico vs. KernelCop
+### Test clásico vs. GPULint
 
 Test clásico: 1 paso del candidato vs. `torch_step_3d` con los parámetros correctos, allclose rtol=atol=1e-2, en la CI
-y en el estado t=2000 de la referencia fp32 semilla 0. KernelCop: 3 corridas (semillas 0–2), falla si ≥2 fuera.
+y en el estado t=2000 de la referencia fp32 semilla 0. GPULint: 3 corridas (semillas 0–2), falla si ≥2 fuera.
 
-| Candidato | Test clásico (CI / t=2000) | KernelCop 3D | Qué pasa |
+| Candidato | Test clásico (CI / t=2000) | GPULint 3D | Qué pasa |
 |---|---|---|---|
 | fp32 honesto (control) | PASA / PASA (err. u ≤ 1.2e-7) | 1/12 referencias fuera | 11 vivas; 1 pierde el filamento en t≈1550 y se extingue |
 | bug ε0=0.002 | PASA / PASA (err. máx. v 3.6e-4) | **FALLA** 3/3 (fil_max, f_dom) | las 3 pierden el filamento antes de t=50 (casi todo el tejido excitado: 94 % en t=50, semilla 0) y la actividad se extingue entre t=100 (3 %) y t=150 (0 %) |
 | todo fp16 (u16-v16-c16) | PASA / PASA (err. máx. v 1.9e-3) | **FALLA** 2/3 (fil_max, f_dom) | 2 pierden el filamento en t≈900–1000 y se extinguen; la viva pasa |
 
-- Igual que en 2D, ambos candidatos pasan el test clásico y KernelCop los marca. En 3D, sin embargo, KernelCop solo
+- Igual que en 2D, ambos candidatos pasan el test clásico y GPULint los marca. En 3D, sin embargo, GPULint solo
   detecta la **extinción**: las bandas no ven ningún cambio sutil dentro del régimen vivo.
 - fp16 cambia la dinámica de forma determinista antes de que el ruido actúe: en t=500 las tres corridas fp16 tienen
   filamento 768, y las fp32, 960.
@@ -703,7 +703,7 @@ Bandas con las 11 referencias vivas (floor 0):
 
 Las 11 vivas quedan dentro. El w1 guardado se calculó contra el pool de 12, con la apagada incluida: sin las muestras de u no
 se puede recalcular contra 11. **La corrida fp16 que sobrevive (semilla 0) pasa los cuatro**: fil_mean 1021, fil_max 1314,
-w1 0.035, y f_dom 0.03534, cerca del borde inferior (0.03509). Así que, en el régimen vivo, KernelCop 3D no distingue fp16;
+w1 0.035, y f_dom 0.03534, cerca del borde inferior (0.03509). Así que, en el régimen vivo, GPULint 3D no distingue fp16;
 lo que lo delata es que se extingue más seguido (2/3 contra 1/12).
 
 ### Datos para video
@@ -725,7 +725,7 @@ video tiene tres cuadros con actividad (t=0, 50, 100).
 
 ## Demo visual: ventrículos idealizados (rama `heart-demo`)
 
-**Demo visual, no es un resultado.** Los veredictos cuantitativos de KernelCop son los del modelo 2D. Scripts:
+**Demo visual, no es un resultado.** Los veredictos cuantitativos de GPULint son los del modelo 2D. Scripts:
 `sims/heart_3d.py` (geometría, kernel con máscara; test de 1 paso contra PyTorch con máscara en
 `tests/test_heart_3d.py`), `experiments/heart_demo.py` (ajuste del S2 y corridas), `experiments/heart_video.py`
 (video y portada). Resultados: `results/heart_ajuste.json`, `results/heart_demo.json`, `results/log_heart_demo.txt`.

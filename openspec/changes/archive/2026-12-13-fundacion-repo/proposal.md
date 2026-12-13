@@ -2,7 +2,7 @@
 
 ## Why
 
-El repo de entrega (wetboys) está vacío y el código validado de KernelCop vive en `../kernelcop`. Antes de migrar
+El repo de entrega (wetboys) está vacío y el código validado de GPULint vive en `../kernelcop`. Antes de migrar
 cualquier módulo hace falta una base que fije el entorno con el que se midieron los resultados (torch 2.6.0+cu124,
 Triton 3.2.0 en una RTX 2060 Super) y que impida versionar artefactos pesados o de caché.
 
@@ -17,7 +17,7 @@ Triton 3.2.0 en una RTX 2060 Super) y que impida versionar artefactos pesados o 
   `results/`, `figures/`, `export/`, y `conftest.py` en la raíz para que pytest importe desde la raíz del repo.
 - `check_triton.py`: chequeo del entorno GPU copiado de `../kernelcop/test_triton.py`, renombrado para que pytest
   no lo recolecte en máquinas sin GPU.
-- `README.md` inicial: qué es KernelCop, estado de la migración y cómo instalar el entorno.
+- `README.md` inicial: qué es GPULint, estado de la migración y cómo instalar el entorno.
 
 ## Capabilities
 

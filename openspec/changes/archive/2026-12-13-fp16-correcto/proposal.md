@@ -4,7 +4,7 @@
 
 Guardar v en fp16 con redondeo al más cercano introduce un sesgo (≈5 singularidades menos en el régimen de ruptura) y
 deja a esa variante en el límite del ECT. La sección 9 de RESULTS.md prueba técnicas para guardar v en fp16 sin cambiar
-la dinámica; dos de ellas (redondeo estocástico y suma compensada con residuo de 8 bits) pasan KernelCop y el árbitro
+la dinámica; dos de ellas (redondeo estocástico y suma compensada con residuo de 8 bits) pasan GPULint y el árbitro
 con 20 corridas y superan el 1.18× de partida.
 
 ## What Changes

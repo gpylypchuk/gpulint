@@ -1,8 +1,8 @@
-# cli-kernelcop Specification
+# cli-gpulint Specification
 
 ## Purpose
 
-Exponer KernelCop como una línea de comando: juzgar un candidato con el test clásico, el ECT y el árbitro, y buscar la
+Exponer GPULint como una línea de comando: juzgar un candidato con el test clásico, el ECT y el árbitro, y buscar la
 configuración de precisión más rápida que pasa los dos chequeos, en el dominio cardíaco o Monte Carlo.
 
 ## Requirements
@@ -30,15 +30,15 @@ terminar con un error si el candidato o el bug no existen.
 
 ### Requirement: Veredicto y código de salida
 `check` SHALL mostrar el test clásico, cada invariante con su banda y el valor de cada corrida, el veredicto de
-KernelCop, el del árbitro (avisando si no coinciden) y MUST salir con 0 solo si pasan KernelCop y el árbitro.
+GPULint, el del árbitro (avisando si no coinciden) y MUST salir con 0 solo si pasan GPULint y el árbitro.
 
 #### Scenario: Bug de Itô en Monte Carlo
 - **WHEN** se corre `check bug:ito --dominio mc`
-- **THEN** el test clásico pasa, fallan KernelCop y el árbitro, y el código de salida es 1
+- **THEN** el test clásico pasa, fallan GPULint y el árbitro, y el código de salida es 1
 
 #### Scenario: fp32 en Monte Carlo
 - **WHEN** se corre `check fp32 --dominio mc`
-- **THEN** pasan KernelCop y el árbitro, y el código de salida es 0
+- **THEN** pasan GPULint y el árbitro, y el código de salida es 0
 
 ### Requirement: Referencia cacheada
 La referencia cardíaca (30 corridas fp32 y 30 fp64) SHALL cachearse en `results/cache/`; si existen las corridas

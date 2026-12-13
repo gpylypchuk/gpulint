@@ -3,7 +3,7 @@
 ## Purpose
 
 Medir correctitud de un paso y velocidad de kernels de GPU de forma honesta, para que los speedups que reporta
-KernelCop pasen su propio control.
+GPULint pasen su propio control.
 
 ## ADDED Requirements
 

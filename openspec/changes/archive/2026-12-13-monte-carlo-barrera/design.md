@@ -3,8 +3,8 @@
 ## Context
 
 Ver proposal.md. `sims/barrier_mc.py` importa Triton al cargarse. Las fórmulas analíticas son Python puro y corren en
-la Mac. `tests/test_cli_mc.py` del original prueba esas fórmulas, pero importa `kernelcop.cardiac`, `kernelcop.mc` y
-`kernelcop.ui`, que llegan en el bloque j.
+la Mac. `tests/test_cli_mc.py` del original prueba esas fórmulas, pero importa `gpulint.cardiac`, `gpulint.mc` y
+`gpulint.ui`, que llegan en el bloque j.
 
 ## Goals / Non-Goals
 

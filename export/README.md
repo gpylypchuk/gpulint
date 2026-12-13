@@ -1,4 +1,4 @@
-# Datos crudos de KernelCop
+# Datos crudos de GPULint
 
 Datos de las figuras (`figures/`) y de las tablas de `RESULTS.md`, en formatos abiertos (`.npy`, `.csv`; sin `.pt`).
 Los genera `python -m experiments.export_data` (bajo `flock /tmp/gpu.lock`). Todo es medido. Lo que ya existía se
@@ -49,7 +49,7 @@ Régimen de ruptura a = 0.10, ruido 1e-3 en u en la CI. Transitorio de 2000 u.t.
 | Columna | Significado |
 |---|---|
 | `candidato` | etiqueta del grupo: `ref`, `holdout`, `fp64`, `honest:<variante>` (fp32 con otro bloque o PyTorch), `cfg:<config>`, `bug:eps0` |
-| `grupo` | `ref` (define las bandas de KernelCop), `holdout` (fp32 honesto no usado en las bandas), `candidato`, `arbitro_fp64` (define las bandas del árbitro) |
+| `grupo` | `ref` (define las bandas de GPULint), `holdout` (fp32 honesto no usado en las bandas), `candidato`, `arbitro_fp64` (define las bandas del árbitro) |
 | `semilla` | semilla del ruido de la CI |
 | `config`, `backend`, `bloque`, `num_warps`, `bug` | qué kernel corrió (bloque = BLOCK_Y × BLOCK_X de Triton) |
 | `ps_media` | media del número de singularidades en la ventana (100 muestras, una cada 10 u.t.) |
@@ -57,7 +57,7 @@ Régimen de ruptura a = 0.10, ruido 1e-3 en u en la CI. Transitorio de 2000 u.t.
 | `f_dom` | frecuencia dominante (1/u.t.): FFT de u en 16 sondas, con interpolación del pico |
 | `w1` | distancia de Wasserstein-1 entre la distribución de u de la corrida y el pool de las 30 `ref` (leave-one-out para las `ref`). Vacío para las corridas fp64. |
 | `w1_vs_fp64` | ídem contra el pool de las 30 corridas fp64 (leave-one-out para las fp64) |
-| `fuera_banda_fp32` | invariantes fuera de las bandas fp32 (KernelCop), separados por `;`. Vacío = todo en banda. |
+| `fuera_banda_fp32` | invariantes fuera de las bandas fp32 (GPULint), separados por `;`. Vacío = todo en banda. |
 | `fuera_banda_fp64` | invariantes fuera de las bandas fp64 (árbitro) |
 
 Regla de decisión: un candidato falla si 2 o más de sus 5 corridas tienen algún invariante fuera de banda. El holdout
@@ -67,7 +67,7 @@ se evalúa en grupos de 5.
 
 | Columna | Significado |
 |---|---|
-| `banda` | `fp32_ref` (KernelCop, 30 corridas `ref`) o `fp64_arbitro` (30 corridas fp64) |
+| `banda` | `fp32_ref` (GPULint, 30 corridas `ref`) o `fp64_arbitro` (30 corridas fp64) |
 | `invariante` | `ps_mean`, `ps_max`, `f_dom`, `w1` |
 | `lo`, `hi` | límites: `lo = min(q0.5 %, μ − 3σ)`, `hi = max(q99.5 %, μ + 3σ)` |
 | `media`, `desvio`, `min`, `max` | estadística del pool |
@@ -83,7 +83,7 @@ Las bandas fp32 se recalcularon y coinciden con `results/ect_noise1e-3.json` (el
 | `test_clasico` | allclose(rtol = atol = 1e-2) de 1 paso contra PyTorch fp32: PASA si pasa en los 3 estados (CI, t = 2000 con a = 0.15 y t = 2000 con a = 0.10) |
 | `test_clasico_por_estado` | detalle por estado |
 | `test_clasico_dt2_vs_2pasos` | solo dt2: comparación justa de 1 paso de 2·dt contra 2 pasos de dt |
-| `kernelcop`, `kernelcop_fuera`, `kernelcop_invariantes` | veredicto del ECT con las bandas fp32, corridas fuera / total, invariantes que cayeron fuera |
+| `kernelcop`, `kernelcop_fuera`, `kernelcop_invariantes` | la columna kernelcop contiene el veredicto de GPULint (nombre anterior del proyecto). Veredicto del ECT con las bandas fp32, corridas fuera / total, invariantes que cayeron fuera |
 | `arbitro_fp64`, `arbitro_fuera`, `arbitro_invariantes` | lo mismo con las bandas fp64 |
 | `speedup_2048_corrida1`, `speedup_2048_corrida2` | speedup por tiempo simulado a 2048² contra Triton fp32 (mediana de 7 rondas), en las dos corridas del benchmark posteriores al arreglo del GraphRunner (`results/bench_2048_v2_run{1,2}.json`) |
 | `speedup_2048_min`, `speedup_2048_max` | mínimo y máximo, entre las 14 rondas de esas dos corridas, del cociente base/candidato de cada ronda (las rondas son intercaladas) |
@@ -120,7 +120,7 @@ Lectura: con a = 0.10, **todos** los kernels que no son bit a bit iguales a la r
 ≈ 1 en u: fp64, CUDA fp32, PyTorch fp32 y otra semilla, igual que los candidatos malos. Los únicos con error 0 son
 los otros tilings de Triton, que son bit a bit iguales. Con a = 0.15, los honestos quedan a ≤ 1e-3, pero las configs
 fp16 y dt2 también llegan a error ≈ 0.95 aunque mantienen 1 espiral (la espiral se desfasa). La comparación celda a
-celda de largo plazo no separa honestos de deshonestos; por eso KernelCop usa invariantes estadísticos.
+celda de largo plazo no separa honestos de deshonestos; por eso GPULint usa invariantes estadísticos.
 
 ## 8. Monte Carlo y backend CUDA
 

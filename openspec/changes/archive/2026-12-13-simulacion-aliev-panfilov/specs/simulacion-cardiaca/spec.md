@@ -3,7 +3,7 @@
 ## Purpose
 
 Integrar el modelo Aliev–Panfilov 2D (Euler explícito, Laplaciano de 5 puntos, bordes sin flujo) con la precisión de
-cada variable configurable, que es el sistema sobre el que KernelCop evalúa candidatos.
+cada variable configurable, que es el sistema sobre el que GPULint evalúa candidatos.
 
 ## ADDED Requirements
 

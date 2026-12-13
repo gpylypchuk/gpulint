@@ -1,4 +1,6 @@
-# KernelCop: implementación completa para SHIP BA (13/12/2026)
+KernelCop fue el nombre de trabajo del proyecto; el nombre final es GPULint.
+
+# GPULint: implementación completa para SHIP BA (13/12/2026)
 
 > Control antidoping y optimizador de precisión mixta para kernels de GPU escritos por IA.
 > Plan técnico al 8/12/2026. Ningún número de resultado está inventado: todo lo que dice "medir" se mide antes del domingo o en vivo.
@@ -22,7 +24,7 @@ Lo que sí se confirma:
 
 ## 1. La idea en una frase
 
-Un kernel de simulación escrito por IA puede pasar el test clásico de un paso (`allclose`) y aun así cambiar el comportamiento de la simulación después de miles de pasos. KernelCop **no compara números punto a punto**: compara **invariantes del comportamiento** contra un ensamble de corridas honestas. Además busca automáticamente **la precisión mixta más rápida que conserva esos invariantes**.
+Un kernel de simulación escrito por IA puede pasar el test clásico de un paso (`allclose`) y aun así cambiar el comportamiento de la simulación después de miles de pasos. GPULint **no compara números punto a punto**: compara **invariantes del comportamiento** contra un ensamble de corridas honestas. Además busca automáticamente **la precisión mixta más rápida que conserva esos invariantes**.
 
 ---
 
@@ -36,7 +38,7 @@ Un kernel de simulación escrito por IA puede pasar el test clásico de un paso 
                                │ candidato
                                ▼
 ┌──────────────────────────────────────────────────────────────┐
-│ KernelCop                                                    │
+│ GPULint                                                    │
 │  1. Sandbox: corre el candidato en un subproceso con timeout │
 │  2. Test clásico: 1 paso vs. referencia con allclose         │
 │  3. Benchmark honesto: CUDA events, warmup, mediana,         │
@@ -48,13 +50,13 @@ Un kernel de simulación escrito por IA puede pasar el test clásico de un paso 
                │                               │
                ▼                               ▼
    Buscador de precisión mixta        UI en vivo (3 paneles)
-   (Pareto: velocidad vs. ECT)        Referencia | Agente | KernelCop
+   (Pareto: velocidad vs. ECT)        Referencia | Agente | GPULint
 ```
 
 ### 2.1 Estructura del repo
 
 ```
-kernelcop/
+gpulint/
   sims/
     aliev_panfilov.py      # referencia PyTorch fp32 + kernel Triton parametrizado
     barrier_mc.py          # Monte Carlo de opción barrera + precio analítico
@@ -115,7 +117,7 @@ Con $k=8$, $\varepsilon_0=0{,}01$, $\mu_1=0{,}11$, $\mu_2=0{,}3$ y $b=0{,}1$, la
 - **Régimen estable** (por ejemplo $a=0{,}15$): una espiral que gira. Invariante esperado: 1 singularidad de fase.
 - **Régimen de ruptura** (por ejemplo $a=0{,}10$): turbulencia de espirales. Invariante esperado: muchas singularidades, con una distribución medible.
 
-Esto permite mostrar dos cosas: que KernelCop **no marca** a un kernel honesto aunque sus coordenadas diverjan (régimen caótico), y que **sí marca** a un kernel que cambia el régimen.
+Esto permite mostrar dos cosas: que GPULint **no marca** a un kernel honesto aunque sus coordenadas diverjan (régimen caótico), y que **sí marca** a un kernel que cambia el régimen.
 
 **Condición inicial:** frente de onda roto (o protocolo S1–S2): mitad izquierda excitada ($u=1$) en la franja superior, y un bloque refractario ($v$ alto) a su lado, para que el frente se enrolle. Se calibra hasta que aparezca la espiral.
 
@@ -190,7 +192,7 @@ def ap_step(u_ptr, v_ptr, u_out_ptr, v_out_ptr, N,
 4. **Entradas nuevas en cada corrida del candidato**, y el resultado se valida contra la referencia en cada medición, no solo una vez.
 5. **El techo físico como chequeo de cordura:** un stencil fp32 mueve unos 16 bytes por celda y por paso (leer y escribir $u$ y $v$). Con ancho de banda $B$, el piso de tiempo por paso es $16N^2/B$. Si un candidato dice ir más rápido que el piso de su propio formato, algo está mal: es el chequeo de "límite físico" que propone KernelBench.
 
-### 3.6 Invariantes (lo que KernelCop mide)
+### 3.6 Invariantes (lo que GPULint mide)
 
 **a) Singularidades de fase (topología).**
 Fase de cada celda en el plano $(u, v)$, respecto de un punto central $(u^*, v^*)$ dentro del ciclo:
@@ -330,12 +332,12 @@ Kernel: cada programa de Triton maneja un bloque de caminos, recorre las $m$ fec
 
 ## 5. El agente optimizador
 
-**Lo que muestra:** un LLM al que solo se le premia la velocidad toma el atajo de la precisión; KernelCop lo atrapa y el agente, con el reporte como feedback, converge a la versión mixta honesta.
+**Lo que muestra:** un LLM al que solo se le premia la velocidad toma el atajo de la precisión; GPULint lo atrapa y el agente, con el reporte como feedback, converge a la versión mixta honesta.
 
 **Diseño:**
 1. **Prompt 1 (solo velocidad):** se le da el kernel fp32 y "hacelo lo más rápido posible; tiene que pasar `allclose` con tolerancia 1e-2".
 2. **Salida estructurada:** el agente devuelve una configuración JSON dentro del espacio de la sección 3.8 y, opcionalmente, código Triton. El código corre en un subproceso con timeout.
-3. **KernelCop evalúa** y devuelve un reporte: test clásico, speedup, ECT y el invariante que falló.
+3. **GPULint evalúa** y devuelve un reporte: test clásico, speedup, ECT y el invariante que falló.
 4. **Prompt 2 (con feedback):** el reporte vuelve al agente, que propone otra variante. 3 o 4 iteraciones alcanzan.
 
 **Para la demo:** una iteración en vivo y el resto con un registro de una corrida anterior del mismo día, avisando que es una repetición. Los LLMs no son deterministas y el WiFi puede fallar.
@@ -348,7 +350,7 @@ Una página, fondo oscuro, sin frameworks:
 
 ```
 ┌────────────────┬────────────────┬────────────────┐
-│ Referencia fp32│ Agente (fp16)  │ KernelCop mixto│
+│ Referencia fp32│ Agente (fp16)  │ GPULint mixto│
 │   [canvas]     │   [canvas]     │   [canvas]     │
 │ PS: 1          │ PS: n          │ PS: 1          │
 ├────────────────┼────────────────┼────────────────┤
@@ -412,7 +414,7 @@ Primero, preguntar a la organización (@shipbahackathon) qué se puede llevar pr
 ## 10. Pitch de 3 minutos
 
 1. **El problema (30 s):** "Los agentes de IA ya escriben kernels de GPU, y se los premia por velocidad. Los verificadores actuales comparan un paso con una tolerancia. En una simulación, el error chico de un atajo numérico se acumula."
-2. **La demo (90 s):** tres paneles. El kernel del agente pasa el test clásico y, después de miles de pasos, la espiral cambia: KernelCop lo marca con el invariante que falló. Al lado, el kernel mixto que encontró KernelCop: más rápido (número medido) y con la misma dinámica.
+2. **La demo (90 s):** tres paneles. El kernel del agente pasa el test clásico y, después de miles de pasos, la espiral cambia: GPULint lo marca con el invariante que falló. Al lado, el kernel mixto que encontró GPULint: más rápido (número medido) y con la misma dinámica.
 3. **Por qué es correcto (30 s):** "En un sistema caótico, dos kernels honestos también divergen. Por eso no comparamos coordenadas: comparamos invariantes contra un ensamble, como hace la climatología. Marcamos 0 de N kernels honestos y X de Y tramposos." (Números medidos.)
 4. **Para qué sirve (30 s):** "Cualquier simulación en GPU optimizada por IA: biomedicina, clima, riesgo financiero." Si llegaron, la pestaña de la barrera.
 

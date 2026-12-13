@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Garantizar que el código de KernelCop corra con las mismas versiones con las que se midieron los resultados, y que
+Garantizar que el código de GPULint corra con las mismas versiones con las que se midieron los resultados, y que
 el repo de entrega no versione artefactos pesados ni de caché.
 
 ## Requirements

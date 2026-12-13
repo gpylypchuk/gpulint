@@ -57,5 +57,5 @@ Las cifras de la sección 9 que cita la documentación MUST coincidir con `resul
 
 #### Scenario: Candidatos que superan 1.18×
 - **WHEN** se leen las mediciones CUDA vec2 a 2048²
-- **THEN** kahan8 da 1.47× y sr 1.61× contra CUDA fp32 (173.1 µs), los dos pasan KernelCop y el árbitro en 4 grupos
+- **THEN** kahan8 da 1.47× y sr 1.61× contra CUDA fp32 (173.1 µs), los dos pasan GPULint y el árbitro en 4 grupos
   de 5, y sr tiene error de 200 pasos > 0.1

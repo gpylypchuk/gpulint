@@ -2,7 +2,7 @@
 
 ## Why
 
-Los resultados de KernelCop ya están medidos; la entrega tiene que traer los scripts que los produjeron, los
+Los resultados de GPULint ya están medidos; la entrega tiene que traer los scripts que los produjeron, los
 resultados livianos, las figuras del pitch, los datos crudos en formatos abiertos y el informe (RESULTS.md), de modo
 que cada cifra sea trazable a un archivo.
 

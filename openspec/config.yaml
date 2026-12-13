@@ -5,10 +5,10 @@ context: |
   All artifacts must be written in es.
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
-  Proyecto: KernelCop (SHIP BA, 13/12/2026). Control antidoping y optimizador de
+  Proyecto: GPULint (SHIP BA, 13/12/2026). Control antidoping y optimizador de
   precisión mixta para kernels de GPU escritos por IA. Un kernel de simulación puede
   pasar el test clásico de un paso (allclose 1e-2) y cambiar la dinámica tras miles
-  de pasos; KernelCop compara invariantes del comportamiento (singularidades de fase,
+  de pasos; GPULint compara invariantes del comportamiento (singularidades de fase,
   frecuencia dominante, W1 de la distribución de u) contra un ensamble de corridas
   honestas (ECT: bandas de 30 corridas, regla 2 de 5, holdout) y un árbitro fp64.
   Dominios: tejido cardíaco Aliev–Panfilov 2D (núcleo) y Monte Carlo de opción

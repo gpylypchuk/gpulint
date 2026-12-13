@@ -2,7 +2,7 @@
 
 ## Why
 
-Todo KernelCop se apoya en la simulación Aliev–Panfilov 2D: el test clásico, el ECT, el árbitro fp64 y el benchmark
+Todo GPULint se apoya en la simulación Aliev–Panfilov 2D: el test clásico, el ECT, el árbitro fp64 y el benchmark
 corren sobre ella. Es el primer módulo que hay que migrar desde `../kernelcop/sims/aliev_panfilov.py`, con el mismo
 kernel y los mismos parámetros, porque los resultados medidos dependen de ellos.
 

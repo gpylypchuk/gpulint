@@ -9,7 +9,7 @@ limitaciones sin que nada quede escondido.
 ## What Changes
 
 - `README.md` completo:
-  - el problema en 3 líneas y la tabla principal (test clásico vs. KernelCop vs. árbitro fp64, con speedups);
+  - el problema en 3 líneas y la tabla principal (test clásico vs. GPULint vs. árbitro fp64, con speedups);
   - resultados destacados (bug ε0 y todo fp16; 0 falsos positivos; kahan8 1.47×; comparación celda a celda; Monte
     Carlo con el bug de Itô);
   - cómo correrlo (requisitos, instalación, CLI `check`/`search`/`--dominio mc`, tests);

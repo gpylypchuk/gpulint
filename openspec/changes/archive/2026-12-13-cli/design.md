@@ -9,7 +9,7 @@ corre 30 corridas fp32 y 30 fp64 (varios minutos) y las deja en `results/cache/`
 ## Goals / Non-Goals
 
 **Goals:**
-- Copia byte a byte de `kernelcop/` y de `tests/test_cli_mc.py`.
+- Copia byte a byte de `gpulint/` y de `tests/test_cli_mc.py`.
 - Verificar el CLI de punta a punta sin correr experimentos largos.
 
 **Non-Goals:**

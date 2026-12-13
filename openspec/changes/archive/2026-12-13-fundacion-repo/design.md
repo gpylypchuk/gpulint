@@ -27,7 +27,7 @@ trae `requirements.txt`. La Mac de desarrollo no tiene GPU NVIDIA: triton y cupy
 - **`test_triton.py` → `check_triton.py`.** El original corre código CUDA al importarse; con su nombre original
   pytest lo recolecta y en la Mac falla la recolección. Se renombra sin tocar el código.
 - **Carpetas de datos con `.gitkeep`** (`experiments/`, `results/`, `figures/`, `export/`, `tests/`): se llenan en
-  bloques posteriores. `invariants/` y `kernelcop/` se crean en sus bloques porque sus `__init__.py` importan
+  bloques posteriores. `invariants/` y `gpulint/` se crean en sus bloques porque sus `__init__.py` importan
   módulos que todavía no existen.
 
 ## Risks / Trade-offs

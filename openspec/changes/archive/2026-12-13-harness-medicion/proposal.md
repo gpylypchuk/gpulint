@@ -2,7 +2,7 @@
 
 ## Why
 
-Un proyecto antidoping necesita números propios impecables: el test clásico de un paso (el chequeo débil que KernelCop
+Un proyecto antidoping necesita números propios impecables: el test clásico de un paso (el chequeo débil que GPULint
 muestra insuficiente) y un benchmark honesto (eventos CUDA, CUDA Graphs, mediana, validación con estado nuevo y piso
 de ancho de banda). Todos los speedups de RESULTS.md salen de este harness.
 
